@@ -378,7 +378,8 @@ const CX = window.capacitorExports || null;
 const isNative = !!(CX && CX.Capacitor && CX.Capacitor.isNativePlatform());
 const LN = isNative && window.capacitorLocalNotifications ? capacitorLocalNotifications.LocalNotifications : null;
 const PR = isNative && window.capacitorPreferences ? capacitorPreferences.Preferences : null;
-const FS = isNative && window.capacitorFilesystem ? capacitorFilesystem.Filesystem : null;
+const FSM = window.capacitorFilesystem || window.capacitorFilesystemPluginCapacitor || null;
+const FS = isNative && FSM ? FSM.Filesystem : null;
 const SH = isNative && window.capacitorShare ? capacitorShare.Share : null;
 
 let S = null;
@@ -676,7 +677,8 @@ async function exportPDF(){
       const b64 = doc.output("datauristring").split(",")[1];
       const r = await FS.writeFile({ path: nomeArq, data: b64, directory: "CACHE" });
       await SH.share({ title: "Rotina semanal", files: [r.uri], dialogTitle: "Salvar ou compartilhar PDF" });
-    } else doc.save(nomeArq);
+    } else if (isNative) { toast("Compartilhamento indisponível neste aparelho"); return; }
+    else doc.save(nomeArq);
     toast("PDF gerado");
   } catch (e) { if (!String(e && e.message || e).toLowerCase().includes("cancel")) toast("Não foi possível gerar o PDF"); }
 }
