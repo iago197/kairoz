@@ -336,7 +336,7 @@ summary{list-style-position:inside}
     <p class="note" style="margin-top:4px">Gera uma folha A4 na horizontal com a semana inteira, de segunda a domingo, pronta para imprimir ou compartilhar.</p>
     <label class="switch">Incluir horários de tempo livre<input type="checkbox" id="pdf-livre" checked></label>
     <label class="switch">Imprimir em cores (roxo e cinza)<input type="checkbox" id="pdf-cor" checked></label>
-    <div class="flex" style="margin-top:14px"><button class="btn" id="pdf-go">Compartilhar PDF</button><button class="btn ghost" id="pdf-save">Salvar em Documentos</button></div>
+    <div class="flex" style="margin-top:14px"><button class="btn" id="pdf-go">Exportar PDF</button></div>
     <p class="note" id="pdf-status" aria-live="polite"></p>
     <p class="note">Depois de gerar, escolha onde salvar ou com quem compartilhar. Para imprimir, abra o arquivo e use a opção Imprimir do leitor de PDF.</p>
   </div>
@@ -624,7 +624,7 @@ async function deliver(nome, data, encoding, mode, el, mime){
   } catch (e) {
     const msg = String(e && e.message || e);
     if (msg.toLowerCase().includes("cancel")) { fstatus(el, "Compartilhamento cancelado."); return false; }
-    fstatus(el, "Erro: " + msg + ". Tente “Salvar em Documentos”.", true); return false;
+    fstatus(el, "Erro: " + msg + (el === "#bk-status" ? ". Tente “Salvar em Documentos”." : "."), true); return false;
   }
 }
 async function exportBackup(mode){
@@ -699,7 +699,6 @@ async function exportPDF(mode){
   await deliver(`kairoz-rotina-semanal-${key(today0())}.pdf`, b64, null, mode || "share", "#pdf-status", "application/pdf");
 }
 $("#pdf-go").onclick = () => exportPDF("share");
-$("#pdf-save").onclick = () => exportPDF("save");
 
 
 /* ---------- frase do dia ---------- */
