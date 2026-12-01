@@ -143,6 +143,11 @@ section[hidden]{display:none}
 .days span{display:grid;place-items:center;min-width:46px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
 .days input:checked+span{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .q{margin:18px 0 0}.q h3{font-size:16px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pill{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--ia);border:1px solid var(--ba);color:var(--itx);font-weight:600}
+.frow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:6px;margin-bottom:6px}
+@media(max-width:520px){.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.frow input[data-k=nome]{grid-column:1/-1}}
+summary{list-style-position:inside}
 .err{color:#e5484d;font-size:13px;margin-top:6px}
 </style>
 </head>
@@ -251,25 +256,9 @@ section[hidden]{display:none}
 </section>
 
 <section id="v-registros" hidden>
-  <div class="grid2">
-    <div class="card">
-      <h3>Registro semanal</h3>
-      <p class="note" style="margin-top:4px">Semana de <b id="rweek"></b> <button class="btn ghost" id="rprev" style="padding:4px 10px;min-height:32px">‹</button> <button class="btn ghost" id="rnext" style="padding:4px 10px;min-height:32px">›</button></p>
-      <form class="form" id="rform">
-        <label>Peso (kg)<input type="number" step="0.1" id="rpeso" inputmode="decimal"></label>
-        <label>Resultado (R$)<input type="number" step="0.01" id="rres" inputmode="decimal"></label>
-        <label>Operações<input type="number" step="1" min="0" id="rops" inputmode="numeric"></label>
-        <label>Acertos<input type="number" step="1" min="0" id="racc" inputmode="numeric"></label>
-        <button class="btn" type="submit">Salvar semana</button>
-      </form>
-    </div>
-    <div class="kpis" id="rkpis" style="margin:0"></div>
-  </div>
-  <div class="grid2" style="margin-top:16px">
-    <div class="card"><h3>Peso</h3><div class="fig"><svg id="gpeso"></svg></div></div>
-    <div class="card"><h3>Resultado acumulado</h3><div class="fig"><svg id="gres"></svg></div></div>
-  </div>
-  <div class="card" style="margin-top:16px;overflow-x:auto"><h3>Histórico</h3><table id="rtable"></table></div>
+  <div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:22px">Registros</h2><button class="btn" data-tpl="-1">+ Novo registro</button></div>
+  <div id="rg-editor" class="card" style="margin-bottom:16px" hidden></div>
+  <div id="rg-list" style="display:flex;flex-direction:column;gap:16px"></div>
 </section>
 
 <section id="v-ajustes" hidden>
@@ -318,7 +307,7 @@ section[hidden]{display:none}
     <label class="switch" style="margin-top:8px">Tema escuro<input type="checkbox" id="g-dark"></label>
     <div class="flex" style="margin-top:16px"><button class="btn danger" id="g-reset">Começar do zero</button></div>
     <p class="note">“Começar do zero” abre a configuração inicial de novo. Faça um backup antes, se quiser guardar seus dados.</p>
-    <p class="note">Kairoz · versão 1.0</p>
+    <p class="note">Kairoz · versão 1.1</p>
   </div>
 </section>
 </div>
@@ -352,7 +341,7 @@ const FS = isNative ? PL.Filesystem : null;
 const SH = isNative ? PL.Share : null;
 
 let S = null;
-let view = "hoje", sub = "rotina", dDay = today0(), wMon = monday(today0()), mRef = new Date(today0().getFullYear(), today0().getMonth(), 1), rMon = monday(today0()), eDay = 1;
+let view = "hoje", sub = "rotina", dDay = today0(), wMon = monday(today0()), mRef = new Date(today0().getFullYear(), today0().getMonth(), 1), eDay = 1;
 
 /* ---------- armazenamento local ---------- */
 const KEY = "kairoz-v1";
@@ -372,7 +361,7 @@ async function load(){
   if (!txt) { try { txt = localStorage.getItem(KEY); } catch(e) {} }
   if (txt) { try { S = JSON.parse(txt); } catch(e) { S = null; } }
 }
-function blank(){ return { config: null, months: {}, logs: { semanas: {} }, meta: { lastBackup: null } }; }
+function blank(){ return { config: null, months: {}, logs: { reg: {} }, meta: { lastBackup: null } }; }
 
 /* ---------- modelos de rotina ---------- */
 function B(ini, fim, titulo, cat, flags){
@@ -433,7 +422,7 @@ const MODELOS = [
     }}
 ];
 function newConfig(semana, metas, extras){
-  return { semana, extras: extras || [], metas, limiar: 80, inicio: key(today0()), notif: { on: true, min: 10 }, usuario: "" };
+  return { semana, extras: extras || [], metas, registros: [], limiar: 80, inicio: key(today0()), notif: { on: true, min: 10 }, usuario: "" };
 }
 function fromWizard(w){
   const semana = [[],[],[],[],[],[],[]];
@@ -585,7 +574,7 @@ function readBackupFile(file){
         const o = JSON.parse(r.result);
         const d = o && o.app === "kairoz" ? o.dados : null;
         if (!d || !d.config || !Array.isArray(d.config.semana) || d.config.semana.length !== 7) throw new Error("arquivo inválido");
-        d.months = d.months || {}; d.logs = d.logs || { semanas: {} }; d.logs.semanas = d.logs.semanas || {}; d.meta = d.meta || {};
+        d.months = d.months || {}; d.logs = d.logs || {}; d.meta = d.meta || {};
         d.config.notif = d.config.notif || { on: true, min: 10 };
         ok(d);
       } catch (e) { fail(e); }
@@ -698,25 +687,207 @@ function lineChart(svg, pts, fmt){
    ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.5" style="fill:var(--ring)"/>`).join("")}
    <g fill="currentColor" font-size="11" opacity=".6">${pts.map((p,i)=>i%step===0||i===pts.length-1?`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(p.l)}</text>`:"").join("")}</g>`;
 }
-function renderRegistros(){
-  const k = key(rMon), r = S.logs.semanas[k] || {};
-  $("#rweek").textContent = `${rMon.getDate()}/${pad(rMon.getMonth()+1)}/${rMon.getFullYear()}`;
-  $("#rpeso").value = r.peso ?? ""; $("#rres").value = r.res ?? ""; $("#rops").value = r.ops ?? ""; $("#racc").value = r.acc ?? "";
-  const rows = Object.keys(S.logs.semanas).sort().map(x => ({ k: x, ...S.logs.semanas[x] }));
-  const ops = rows.reduce((a,r)=>a+(+r.ops||0),0), acc = rows.reduce((a,r)=>a+(+r.acc||0),0), tot = rows.reduce((a,r)=>a+(+r.res||0),0);
-  const has = v => v !== undefined && v !== null && v !== "";
-  const pesos = rows.filter(r=>has(r.peso)), dp = pesos.length > 1 ? (pesos[pesos.length-1].peso - pesos[0].peso) : 0;
-  const wr = r.ops ? (r.acc||0)/r.ops : null;
-  $("#rkpis").innerHTML = `<div class="kpi"><b>${wr===null?"—":pc(wr)}</b><span>assertividade da semana (${r.acc??0}/${r.ops??0})</span></div>
-    <div class="kpi"><b>${ops?pc(acc/ops):"—"}</b><span>assertividade geral (${acc}/${ops})</span></div>
-    <div class="kpi"><b>${esc(fmtR(tot))}</b><span>resultado acumulado</span></div>
-    <div class="kpi"><b>${pesos.length?esc((+pesos[pesos.length-1].peso).toLocaleString("pt-BR"))+" kg":"—"}</b><span>${pesos.length>1?(dp<=0?"▼ ":"▲ ")+Math.abs(dp).toLocaleString("pt-BR",{maximumFractionDigits:1})+" kg desde o início":"último peso"}</span></div>`;
-  const lbl = x => { const d = parse(x); return d.getDate()+"/"+pad(d.getMonth()+1); };
-  lineChart($("#gpeso"), pesos.map(r=>({l:lbl(r.k), y:+r.peso})), v=>v.toFixed(1)+" kg");
-  let ac = 0; lineChart($("#gres"), rows.filter(r=>has(r.res)).map(r=>({l:lbl(r.k), y:(ac+=(+r.res))})), v=>"R$ "+Math.round(v).toLocaleString("pt-BR"));
-  $("#rtable").innerHTML = `<thead><tr><th>Semana</th><th class="n">Peso</th><th class="n">Resultado</th><th class="n">Acertos</th><th class="n">Assert.</th></tr></thead><tbody>` +
-    (rows.slice().reverse().map(r=>`<tr><td>${esc(lbl(r.k))}</td><td class="n">${has(r.peso)?esc((+r.peso).toLocaleString("pt-BR"))+" kg":"—"}</td><td class="n">${has(r.res)?esc(fmtR(+r.res)):"—"}</td><td class="n">${r.ops?esc((r.acc||0)+"/"+r.ops):"—"}</td><td class="n">${r.ops?pc((r.acc||0)/r.ops):"—"}</td></tr>`).join("") || `<tr><td colspan="5" class="mut">Sem registros ainda.</td></tr>`) + "</tbody>";
+/* ---------- registros personalizáveis ---------- */
+const PER = { dia: "Diário", semana: "Semanal", mes: "Mensal" };
+const TIPOS = { numero: "Número", moeda: "Dinheiro (R$)", texto: "Texto", simnao: "Sim / Não" };
+const TEMPLATES = [
+  { nome: "Peso", periodo: "semana", campos: [{ nome: "Peso", tipo: "numero", unidade: "kg" }] },
+  { nome: "Trades", periodo: "semana", campos: [{ nome: "Resultado", tipo: "moeda" }, { nome: "Operações", tipo: "numero" }, { nome: "Acertos", tipo: "numero" }], taxa: [1, 2] },
+  { nome: "Sono", periodo: "dia", campos: [{ nome: "Horas dormidas", tipo: "numero", unidade: "h" }] },
+  { nome: "Humor", periodo: "dia", campos: [{ nome: "Nota (1 a 5)", tipo: "numero" }, { nome: "Observação", tipo: "texto" }] },
+  { nome: "Água", periodo: "dia", campos: [{ nome: "Copos", tipo: "numero", unidade: "copos" }] },
+  { nome: "Leitura", periodo: "semana", campos: [{ nome: "Páginas lidas", tipo: "numero", unidade: "págs" }] },
+  { nome: "Gastos", periodo: "mes", campos: [{ nome: "Total gasto", tipo: "moeda" }] }
+];
+const rgRef = {};           // período visível de cada registro
+let draft = null;           // registro em edição
+const fid = () => "f" + Math.random().toString(36).slice(2, 8);
+const MS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function pKey(tr, d){ return tr.periodo === "dia" ? key(d) : tr.periodo === "semana" ? key(monday(d)) : d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+function pDate(tr, k){ return tr.periodo === "mes" ? new Date(+k.slice(0,4), +k.slice(5,7) - 1, 1) : parse(k); }
+function pLabel(tr, k, long){
+  const d = pDate(tr, k);
+  if (tr.periodo === "dia") return long ? DN[d.getDay()] + ", " + d.getDate() + "/" + pad(d.getMonth()+1) : d.getDate() + "/" + pad(d.getMonth()+1);
+  if (tr.periodo === "semana") { const e = addDays(d, 6); return long ? `semana de ${d.getDate()}/${pad(d.getMonth()+1)} a ${e.getDate()}/${pad(e.getMonth()+1)}` : `${d.getDate()}/${pad(d.getMonth()+1)}`; }
+  return long ? MN[d.getMonth()] + " de " + d.getFullYear() : MS[d.getMonth()] + "/" + String(d.getFullYear()).slice(2);
 }
+function pShift(tr, d, n){ return tr.periodo === "dia" ? addDays(d, n) : tr.periodo === "semana" ? addDays(d, 7 * n) : new Date(d.getFullYear(), d.getMonth() + n, 1); }
+const stamp = iso => { const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " às " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const hasV = v => v !== undefined && v !== null && v !== "";
+function fmtV(c, v){
+  if (!hasV(v)) return "—";
+  if (c.tipo === "moeda") return fmtR(+v);
+  if (c.tipo === "numero") return (+v).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + (c.unidade ? " " + c.unidade : "");
+  if (c.tipo === "simnao") return v === "s" ? "Sim" : "Não";
+  return String(v);
+}
+function trackerFromTemplate(t){
+  const campos = t.campos.map(c => ({ id: fid(), ...c }));
+  const tr = { id: "r" + Math.random().toString(36).slice(2, 8), nome: t.nome, periodo: t.periodo, campos };
+  if (t.taxa) tr.taxa = { total: campos[t.taxa[0]].id, acertos: campos[t.taxa[1]].id };
+  return tr;
+}
+function migrateRegistros(){
+  if (Array.isArray(S.config.registros)) { S.logs.reg = S.logs.reg || {}; return; }
+  S.config.registros = []; S.logs.reg = S.logs.reg || {};
+  const sem = S.logs.semanas || {}, ks = Object.keys(sem);
+  if (ks.length) {
+    const peso = trackerFromTemplate(TEMPLATES[0]), tr = trackerFromTemplate(TEMPLATES[1]);
+    const pv = {}, tv = {};
+    for (const k of ks) {
+      const r = sem[k];
+      if (hasV(r.peso)) pv[k] = { v: { [peso.campos[0].id]: r.peso }, at: null };
+      if (hasV(r.res) || hasV(r.ops) || hasV(r.acc)) {
+        const v = {}; if (hasV(r.res)) v[tr.campos[0].id] = r.res; if (hasV(r.ops)) v[tr.campos[1].id] = r.ops; if (hasV(r.acc)) v[tr.campos[2].id] = r.acc;
+        tv[k] = { v, at: null };
+      }
+    }
+    if (Object.keys(pv).length) { S.config.registros.push(peso); S.logs.reg[peso.id] = pv; }
+    if (Object.keys(tv).length) { S.config.registros.push(tr); S.logs.reg[tr.id] = tv; }
+  }
+  delete S.logs.semanas;
+}
+function fieldInput(tr, c, v){
+  const a = `data-rf="${esc(c.id)}" aria-label="${esc(c.nome)}"`;
+  if (c.tipo === "texto") return `<input ${a} value="${esc(v ?? "")}">`;
+  if (c.tipo === "simnao") return `<select ${a}><option value="">—</option><option value="s"${v==="s"?" selected":""}>Sim</option><option value="n"${v==="n"?" selected":""}>Não</option></select>`;
+  return `<input type="number" inputmode="decimal" step="${c.tipo==="moeda"?"0.01":"any"}" ${a} value="${esc(v ?? "")}">`;
+}
+function trackerStats(tr, entries){
+  const ks = Object.keys(entries).sort(), out = [];
+  const num = tr.campos.filter(c => c.tipo === "numero" || c.tipo === "moeda");
+  for (const c of num.slice(0, 3)) {
+    if (tr.taxa && (c.id === tr.taxa.total || c.id === tr.taxa.acertos)) continue;
+    const vals = ks.map(k => entries[k].v[c.id]).filter(hasV).map(Number);
+    if (!vals.length) continue;
+    if (c.tipo === "moeda") out.push([fmtR(vals.reduce((a,b)=>a+b,0)), c.nome + " acumulado"]);
+    else {
+      const last = vals[vals.length-1], dlt = vals.length > 1 ? last - vals[0] : null;
+      out.push([fmtV(c, last), dlt === null ? c.nome + " (último)" : `${c.nome}: ${dlt <= 0 ? "▼" : "▲"} ${Math.abs(dlt).toLocaleString("pt-BR",{maximumFractionDigits:2})}${c.unidade ? " " + c.unidade : ""} desde o início`]);
+    }
+  }
+  if (tr.taxa) {
+    const tot = ks.reduce((a,k)=>a+(+entries[k].v[tr.taxa.total]||0),0), acc = ks.reduce((a,k)=>a+(+entries[k].v[tr.taxa.acertos]||0),0);
+    out.push([tot ? pc(acc/tot) : "—", `taxa de acerto geral (${acc}/${tot})`]);
+  }
+  out.push([String(ks.length), ks.length === 1 ? "registro" : "registros"]);
+  return out;
+}
+function renderRegistros(){
+  const regs = S.config.registros || [];
+  $("#rg-editor").hidden = !draft;
+  if (draft) renderEditor();
+  if (!regs.length) {
+    $("#rg-list").innerHTML = draft ? "" : `<div class="card"><h3>Nenhum registro ainda</h3><p class="mut">Registre o que fizer sentido para você: peso, sono, humor, leituras, gastos, resultados… Escolha um modelo ou crie do zero.</p><div class="chips">${TEMPLATES.map((t,i)=>`<button class="btn ghost" data-tpl="${i}">${esc(t.nome)}</button>`).join("")}<button class="btn" data-tpl="-1">Criar do zero</button></div></div>`;
+    return;
+  }
+  $("#rg-list").innerHTML = regs.map(tr => {
+    const ref = rgRef[tr.id] || today0(), k = pKey(tr, ref), ent = (S.logs.reg[tr.id] || {})[k];
+    const entries = S.logs.reg[tr.id] || {}, isCur = k === pKey(tr, today0());
+    let taxaLine = "";
+    if (tr.taxa && ent) { const t = +ent.v[tr.taxa.total] || 0, a = +ent.v[tr.taxa.acertos] || 0; taxaLine = `<span class="pill">Taxa de acerto: ${t ? pc(a/t) : "—"} (${a}/${t})</span>`; }
+    const hist = Object.keys(entries).sort().reverse();
+    const chartF = tr.campos.find(c => c.tipo === "moeda") || tr.campos.find(c => c.tipo === "numero" && !(tr.taxa && (c.id === tr.taxa.total || c.id === tr.taxa.acertos)));
+    return `<div class="card rg" data-rg="${esc(tr.id)}">
+      <div class="flex" style="justify-content:space-between"><div><h3>${esc(tr.nome)}</h3><span class="mut">${PER[tr.periodo]}</span></div><button class="iconbtn" data-rgedit="${esc(tr.id)}" aria-label="Editar registro">✎</button></div>
+      <div class="daynav" style="margin:12px 0 8px"><button class="iconbtn" data-rgnav="-1" aria-label="Período anterior">‹</button><div style="text-align:center;font-weight:600">${esc(pLabel(tr, k, true))}${isCur ? '<div class="mut">atual</div>' : ""}</div><button class="iconbtn" data-rgnav="1" aria-label="Próximo período"${isCur ? " disabled" : ""}>›</button></div>
+      <form class="form" data-rgform="${esc(tr.id)}">${tr.campos.map(c => `<label>${esc(c.nome)}${c.unidade ? ` (${esc(c.unidade)})` : c.tipo === "moeda" ? " (R$)" : ""}${fieldInput(tr, c, ent && ent.v[c.id])}</label>`).join("")}<button class="btn" type="submit">Salvar</button></form>
+      <p class="note">${ent && ent.at ? "Atualizado em " + esc(stamp(ent.at)) : ent ? "Registrado" : "Ainda sem registro neste período."} ${taxaLine}</p>
+      ${hist.length ? `<div class="kpis" style="margin:10px 0 0">${trackerStats(tr, entries).map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div>` : ""}
+      ${chartF && hist.length > 1 ? `<div class="fig" style="height:170px"><svg data-rgchart="${esc(tr.id)}"></svg></div>` : ""}
+      ${hist.length ? `<details style="margin-top:10px"><summary class="mut" style="cursor:pointer;padding:8px 0">Histórico (${hist.length})</summary><div style="overflow-x:auto"><table><thead><tr><th>Período</th>${tr.campos.map(c=>`<th class="${c.tipo==="texto"?"":"n"}">${esc(c.nome)}</th>`).join("")}${tr.taxa?'<th class="n">Taxa</th>':""}<th>Atualizado em</th></tr></thead><tbody>${hist.map(h => { const e = entries[h]; const t = tr.taxa ? (+e.v[tr.taxa.total]||0) : 0, a = tr.taxa ? (+e.v[tr.taxa.acertos]||0) : 0; return `<tr><td>${esc(pLabel(tr,h))}</td>${tr.campos.map(c=>`<td class="${c.tipo==="texto"?"":"n"}">${esc(fmtV(c, e.v[c.id]))}</td>`).join("")}${tr.taxa?`<td class="n">${t?pc(a/t):"—"}</td>`:""}<td class="mut" style="white-space:nowrap">${e.at?esc(stamp(e.at)):"—"}</td></tr>`; }).join("")}</tbody></table></div></details>` : ""}
+    </div>`;
+  }).join("") + `<div class="flex" style="margin-top:6px"><span class="mut">Adicionar modelo:</span>${TEMPLATES.map((t,i)=>`<button class="btn ghost" data-tpl="${i}" style="min-height:36px;padding:6px 12px">${esc(t.nome)}</button>`).join("")}</div>`;
+  drawRgCharts();
+}
+function drawRgCharts(){
+  const regs = S.config.registros || [];
+  for (const svg of document.querySelectorAll("[data-rgchart]")) {
+    const tr = regs.find(r => r.id === svg.dataset.rgchart), entries = S.logs.reg[tr.id] || {};
+    const c = tr.campos.find(c => c.tipo === "moeda") || tr.campos.find(c => c.tipo === "numero" && !(tr.taxa && (c.id === tr.taxa.total || c.id === tr.taxa.acertos)));
+    let acc = 0;
+    const pts = Object.keys(entries).sort().filter(k => hasV(entries[k].v[c.id])).map(k => ({ l: pLabel(tr, k), y: c.tipo === "moeda" ? (acc += +entries[k].v[c.id]) : +entries[k].v[c.id] }));
+    lineChart(svg, pts, v => c.tipo === "moeda" ? "R$ " + Math.round(v).toLocaleString("pt-BR") : v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + (c.unidade ? " " + c.unidade : ""));
+  }
+}
+function renderEditor(){
+  const d = draft, nums = d.campos.filter(c => c.tipo === "numero");
+  $("#rg-editor").innerHTML = `<h3>${d.id ? "Editar registro" : "Novo registro"}</h3>
+    ${d.id ? "" : `<div class="chips" style="margin:10px 0"><span class="mut">Começar de um modelo:</span>${TEMPLATES.map((t,i)=>`<button class="btn ghost" data-dtpl="${i}" style="min-height:36px;padding:6px 12px">${esc(t.nome)}</button>`).join("")}</div>`}
+    <div class="form" style="margin-top:8px"><label>Nome do registro<input id="rd-nome" value="${esc(d.nome)}" placeholder="Ex.: Sono, Peso, Vendas"></label>
+    <label>Periodicidade<select id="rd-per">${Object.entries(PER).map(([k,v])=>`<option value="${k}"${k===d.periodo?" selected":""}>${v}</option>`).join("")}</select></label></div>
+    <h3 style="margin:16px 0 6px;font-size:15px">O que registrar</h3>
+    ${d.campos.map((c,i)=>`<div class="frow"><input value="${esc(c.nome)}" data-dc="${i}" data-k="nome" placeholder="Nome do campo" aria-label="Nome do campo"><select data-dc="${i}" data-k="tipo" aria-label="Tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}"${k===c.tipo?" selected":""}>${v}</option>`).join("")}</select><input value="${esc(c.unidade||"")}" data-dc="${i}" data-k="unidade" placeholder="Unidade" aria-label="Unidade"${c.tipo==="numero"?"":" disabled"}><button class="iconbtn" data-dcdel="${i}" aria-label="Remover campo">✕</button></div>`).join("")}
+    <button class="btn ghost" id="rd-add" style="margin-top:6px">+ Campo</button>
+    ${nums.length >= 2 ? `<label class="switch" style="margin-top:10px">Calcular taxa de acerto<input type="checkbox" id="rd-taxa"${d.taxa?" checked":""}></label>
+      ${d.taxa ? `<div class="form"><label>Total (tentativas)<select id="rd-tt">${nums.map(c=>`<option value="${esc(c.id)}"${c.id===d.taxa.total?" selected":""}>${esc(c.nome||"sem nome")}</option>`).join("")}</select></label><label>Acertos<select id="rd-ta">${nums.map(c=>`<option value="${esc(c.id)}"${c.id===d.taxa.acertos?" selected":""}>${esc(c.nome||"sem nome")}</option>`).join("")}</select></label></div>` : ""}` : ""}
+    <div class="err" id="rd-err"></div>
+    <div class="flex" style="margin-top:14px"><button class="btn" id="rd-save">Salvar registro</button><button class="btn ghost" id="rd-cancel">Cancelar</button>${d.id ? '<button class="btn danger" id="rd-del">Excluir</button>' : ""}</div>`;
+}
+function openDraft(t){
+  if (t) { const tr = trackerFromTemplate(t); draft = { ...tr, id: null, _new: tr.id }; }
+  else draft = { id: null, _new: "r" + Math.random().toString(36).slice(2, 8), nome: "", periodo: "dia", campos: [{ id: fid(), nome: "", tipo: "numero", unidade: "" }] };
+  render(); window.scrollTo({ top: 0 });
+}
+$("#v-registros").addEventListener("click", e => {
+  const t = e.target;
+  const tpl = t.closest("[data-tpl]");
+  if (tpl) { const i = +tpl.dataset.tpl; openDraft(i >= 0 ? TEMPLATES[i] : null); return; }
+  const dt = t.closest("[data-dtpl]");
+  if (dt) { const keep = draft._new; openDraft(TEMPLATES[+dt.dataset.dtpl]); draft._new = keep; return; }
+  const ed = t.closest("[data-rgedit]");
+  if (ed) { draft = clone(S.config.registros.find(r => r.id === ed.dataset.rgedit)); render(); window.scrollTo({ top: 0 }); return; }
+  const nav = t.closest("[data-rgnav]");
+  if (nav) { const id = nav.closest("[data-rg]").dataset.rg, tr = S.config.registros.find(r => r.id === id); rgRef[id] = pShift(tr, rgRef[id] || today0(), +nav.dataset.rgnav); render(); return; }
+  if (t.id === "rd-add") { draft.campos.push({ id: fid(), nome: "", tipo: "numero", unidade: "" }); renderEditor(); return; }
+  const del = t.closest("[data-dcdel]");
+  if (del) { const c = draft.campos.splice(+del.dataset.dcdel, 1)[0]; if (draft.taxa && (draft.taxa.total === c.id || draft.taxa.acertos === c.id)) delete draft.taxa; renderEditor(); return; }
+  if (t.id === "rd-cancel") { draft = null; render(); return; }
+  if (t.id === "rd-del") {
+    if (!t._arm) { t._arm = true; t.textContent = "Apaga o registro e o histórico. Tocar de novo"; setTimeout(() => { t._arm = false; t.textContent = "Excluir"; }, 4000); return; }
+    S.config.registros = S.config.registros.filter(r => r.id !== draft.id); delete S.logs.reg[draft.id];
+    draft = null; persist(); render(); toast("Registro excluído"); return;
+  }
+  if (t.id === "rd-save") {
+    draft.nome = $("#rd-nome").value.trim(); draft.periodo = $("#rd-per").value;
+    const campos = draft.campos.filter(c => c.nome.trim());
+    const err = !draft.nome ? "Dê um nome ao registro." : !campos.length ? "Adicione pelo menos um campo com nome." : (draft.taxa && draft.taxa.total === draft.taxa.acertos) ? "Escolha campos diferentes para total e acertos." : "";
+    $("#rd-err").textContent = err; if (err) return;
+    const tr = { id: draft.id || draft._new, nome: draft.nome, periodo: draft.periodo, campos: campos.map(c => ({ id: c.id, nome: c.nome.trim(), tipo: c.tipo, ...(c.tipo === "numero" && c.unidade ? { unidade: c.unidade.trim() } : {}) })) };
+    if (draft.taxa && campos.some(c => c.id === draft.taxa.total) && campos.some(c => c.id === draft.taxa.acertos)) tr.taxa = { ...draft.taxa };
+    const i = S.config.registros.findIndex(r => r.id === tr.id);
+    if (i >= 0) {
+      if (S.config.registros[i].periodo !== tr.periodo && Object.keys(S.logs.reg[tr.id] || {}).length) { $("#rd-err").textContent = "Não dá para mudar a periodicidade de um registro que já tem histórico. Crie um novo."; return; }
+      S.config.registros[i] = tr;
+    } else { S.config.registros.push(tr); S.logs.reg[tr.id] = {}; }
+    draft = null; persist(); render(); toast("Registro salvo");
+  }
+});
+$("#v-registros").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.dc !== undefined) { draft.campos[+t.dataset.dc][t.dataset.k] = t.value; if (t.dataset.k === "tipo") renderEditor(); }
+  if (t.id === "rd-nome") draft.nome = t.value;
+});
+$("#v-registros").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "rd-per") draft.periodo = t.value;
+  if (t.id === "rd-taxa") { const nums = draft.campos.filter(c => c.tipo === "numero"); draft.taxa = t.checked ? { total: nums[0].id, acertos: nums[1].id } : null; if (!t.checked) delete draft.taxa; renderEditor(); }
+  if (t.id === "rd-tt") draft.taxa.total = t.value;
+  if (t.id === "rd-ta") draft.taxa.acertos = t.value;
+});
+$("#v-registros").addEventListener("submit", e => {
+  const f = e.target.closest("[data-rgform]"); if (!f) return;
+  e.preventDefault();
+  const tr = S.config.registros.find(r => r.id === f.dataset.rgform), k = pKey(tr, rgRef[tr.id] || today0());
+  const v = {};
+  for (const el of f.querySelectorAll("[data-rf]")) { const c = tr.campos.find(x => x.id === el.dataset.rf); const raw = el.value.trim(); if (raw === "") continue; v[c.id] = (c.tipo === "numero" || c.tipo === "moeda") ? Number(raw) : raw; }
+  if (tr.taxa && hasV(v[tr.taxa.total]) && hasV(v[tr.taxa.acertos]) && v[tr.taxa.acertos] > v[tr.taxa.total]) { toast("Os acertos não podem passar do total"); return; }
+  S.logs.reg[tr.id] = S.logs.reg[tr.id] || {};
+  if (Object.keys(v).length) { const at = new Date().toISOString(); S.logs.reg[tr.id][k] = { v, at }; toast("Salvo em " + stamp(at)); }
+  else { delete S.logs.reg[tr.id][k]; toast("Registro do período apagado"); }
+  persist(); render();
+});
+
 function renderAjustes(){
   document.querySelectorAll("#asub button").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === sub));
   ["rotina","notif","backup","geral"].forEach(k => $("#a-"+k).hidden = k !== sub);
@@ -772,6 +943,7 @@ function finishOnb(config, data){
   if (config) S.config = config;
   const nm = $("#onb-nome").value.trim();
   if (nm) S.config.usuario = nm;
+  migrateRegistros();
   persist(true);
   $("#onb").hidden = true;
   dDay = today0(); view = "hoje";
@@ -829,17 +1001,6 @@ $("#wgrid").addEventListener("click", e => { const b = e.target.closest("[data-d
 $("#mprev").onclick = () => { mRef = new Date(mRef.getFullYear(), mRef.getMonth()-1, 1); render(); };
 $("#mnext").onclick = () => { mRef = new Date(mRef.getFullYear(), mRef.getMonth()+1, 1); render(); };
 $("#mcal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) goDay(b.dataset.day); });
-$("#rprev").onclick = () => { rMon = addDays(rMon,-7); render(); };
-$("#rnext").onclick = () => { rMon = addDays(rMon,7); render(); };
-$("#rform").addEventListener("submit", e => {
-  e.preventDefault();
-  const num = id => { const v = $(id).value; return v === "" ? undefined : Number(v); };
-  const r = { peso: num("#rpeso"), res: num("#rres"), ops: num("#rops"), acc: num("#racc") };
-  if (r.ops !== undefined && r.acc !== undefined && r.acc > r.ops) { toast("Acertos não podem passar do número de operações"); return; }
-  Object.keys(r).forEach(k => r[k] === undefined && delete r[k]);
-  if (Object.keys(r).length) S.logs.semanas[key(rMon)] = r; else delete S.logs.semanas[key(rMon)];
-  persist(); toast("Semana salva"); render();
-});
 $("#gedit").addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.gn !== undefined) {
@@ -889,7 +1050,7 @@ $("#n-test").onclick = async () => {
 };
 $("#n-exact").onclick = async () => { try { await LN.changeExactNotificationSetting(); } catch(e) { toast("Seu Android já usa horário exato"); } };
 const doImport = async f => {
-  try { const d = await readBackupFile(f); S = d; persist(true); reschedule(); render(); toast("Backup importado"); }
+  try { const d = await readBackupFile(f); S = d; migrateRegistros(); persist(true); reschedule(); render(); toast("Backup importado"); }
   catch(e) { toast("Arquivo de backup inválido"); }
 };
 $("#bk-exp").onclick = exportBackup;
@@ -916,7 +1077,7 @@ function setTheme(t){ pref = t; try { localStorage.setItem("kairoz-tema", t); } 
 applyTheme();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 $("#theme").onclick = () => setTheme(root.classList.contains("dk") ? "light" : "dark");
-new ResizeObserver(() => { if (view === "registros" && S && S.config) renderRegistros(); }).observe(document.body);
+new ResizeObserver(() => { if (view === "registros" && S && S.config) drawRgCharts(); }).observe(document.body);
 setInterval(() => { if (view === "hoje" && !document.hidden && S && S.config) renderHoje(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { showQuote(); render(); } });
 
@@ -926,7 +1087,7 @@ showQuote();
   await load();
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
-  S.meta = S.meta || {}; S.logs = S.logs || { semanas: {} }; S.config.notif = S.config.notif || { on: true, min: 10 };
+  S.meta = S.meta || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migrateRegistros(); persist(true);
   render(); initNotif();
 })();
 }
