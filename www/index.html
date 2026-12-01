@@ -323,8 +323,7 @@ summary{list-style-position:inside}
     <p class="note" style="margin-top:4px">O backup guarda rotina, marcações, metas, peso e trades em um arquivo. Ao exportar, escolha onde salvar: Google Drive, OneDrive, Dropbox, e-mail ou WhatsApp.</p>
     <p class="mut" id="bk-last"></p>
     <div class="flex">
-      <button class="btn" id="bk-exp">Compartilhar backup</button>
-      <button class="btn ghost" id="bk-save">Salvar em Documentos</button>
+      <button class="btn" id="bk-exp">Exportar backup</button>
       <button class="btn ghost" id="bk-imp">Importar backup</button>
       <input type="file" id="bk-file" accept=".json,application/json" hidden>
     </div>
@@ -613,9 +612,9 @@ async function deliver(nome, data, encoding, mode, el, mime){
       fstatus(el, "Salvo em Documentos/Kairoz/" + nome + ". Abra pelo app Arquivos do celular.");
       return true;
     }
-    if (!SH) { fstatus(el, "Compartilhamento não encontrado no app. Use “Salvar em Documentos”.", true); return false; }
+    if (!SH) { fstatus(el, "Compartilhamento não encontrado no app.", true); return false; }
     const can = SH.canShare ? await SH.canShare().catch(() => ({ value: true })) : { value: true };
-    if (!can.value) { fstatus(el, "Este aparelho não permite compartilhar. Use “Salvar em Documentos”.", true); return false; }
+    if (!can.value) { fstatus(el, "Este aparelho não permite compartilhar.", true); return false; }
     const r = await FS.writeFile({ path: nome, data, directory: "CACHE", ...(encoding ? { encoding } : {}) });
     fstatus(el, "Abrindo opções de compartilhamento…");
     await SH.share({ title: nome, files: [r.uri], dialogTitle: "Salvar ou compartilhar" });
@@ -624,7 +623,7 @@ async function deliver(nome, data, encoding, mode, el, mime){
   } catch (e) {
     const msg = String(e && e.message || e);
     if (msg.toLowerCase().includes("cancel")) { fstatus(el, "Compartilhamento cancelado."); return false; }
-    fstatus(el, "Erro: " + msg + (el === "#bk-status" ? ". Tente “Salvar em Documentos”." : "."), true); return false;
+    fstatus(el, "Erro: " + msg + ".", true); return false;
   }
 }
 async function exportBackup(mode){
@@ -1190,7 +1189,7 @@ const doImport = async f => {
   catch(e) { toast("Arquivo de backup inválido"); }
 };
 $("#bk-exp").onclick = () => exportBackup("share");
-$("#bk-save").onclick = () => exportBackup("save");
+
 $("#bk-imp").onclick = () => { if (pendingImport) { pendingImport = false; $("#bk-file").click(); } else { pendingImport = true; $("#bk-imp").textContent = "Isso substitui seus dados. Toque de novo"; setTimeout(()=>{ pendingImport = false; $("#bk-imp").textContent = "Importar backup"; }, 4000); } };
 let pendingImport = false;
 $("#bk-file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; $("#bk-imp").textContent = "Importar backup"; if (f) doImport(f); });
