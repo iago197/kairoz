@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kairoz</string>
+    <string name="title_activity_main">Kairoz</string>
+    <string name="package_name">com.iagoanper.kairoz</string>
+    <string name="custom_url_scheme">com.iagoanper.kairoz</string>
+</resources>

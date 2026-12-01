@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<title>Kairoz</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6f2;--card:#ffffff;--ink:#1a1a1a;--mut:#6b6b70;--line:#e6e4dc;--acc:#1a1a1a;
+--ia:#E3D4FF;--ib:#ECECEE;--ba:transparent;--bb:transparent;--ga:none;--gb:none;--itx:#1a1a1a;
+--chk:rgba(0,0,0,.45);--chkbg:rgba(255,255,255,.6);--chkon:#1a1a1a;--tick:#fff;--inbg:rgba(255,255,255,.8);--intx:#1a1a1a;
+--bar:#B79CF5;--ring:#9B7FE0;--rf:none;--lg:#9B7FE0;--lglow:transparent;--s1:#C9B3FF;--s2:#D5D5DA;
+--h1:#FFD6D6;--h2:#FFF3A3;--h3:#C8F7C5;--htx:#1a1a1a;--fgr:#d9d9e0}
+html.dk{color-scheme:dark;--bg:#0b0b10;--card:#15151c;--ink:#f3f1fa;--mut:#9c9aae;--line:#2a2836;--acc:#d36bff;
+--ia:rgba(192,77,255,.14);--ib:rgba(184,194,212,.07);--ba:#c04dff;--bb:#9aa6ba;
+--ga:0 0 12px rgba(192,77,255,.45),inset 0 0 10px rgba(192,77,255,.10);--gb:0 0 10px rgba(184,194,212,.22);--itx:#f3f1fa;
+--chk:#c9a6ff;--chkbg:transparent;--chkon:#d36bff;--tick:#0b0b10;--inbg:#0b0b10;--intx:#f3f1fa;
+--bar:#c04dff;--ring:#d36bff;--rf:drop-shadow(0 0 6px rgba(211,107,255,.8));--lg:#d36bff;--lglow:rgba(211,107,255,.75);--s1:#c04dff;--s2:#b8c2d4;
+--h1:rgba(255,50,100,.30);--h2:rgba(255,225,0,.26);--h3:rgba(40,255,140,.26);--htx:#f3f1fa;--fgr:#3a3a48}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;overflow-x:clip;
+padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:system-ui,Roboto,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:18px 0 8px;padding-top:calc(18px + env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brandwrap{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;flex:none;color:var(--ink);filter:drop-shadow(0 0 6px var(--lglow))}
+.brand{font:800 26px system-ui,Roboto,sans-serif;letter-spacing:-.02em}
+.brand small{display:block;font:500 13px system-ui;color:var(--mut);letter-spacing:0}
+.iconbtn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-width:44px;height:44px;padding:0 12px}
+.quote{margin:14px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
+.quote::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--s1),var(--s2));box-shadow:var(--ga)}
+.quote p{margin:0;font:600 clamp(18px,2.4vw,22px)/1.35 system-ui,Roboto,sans-serif;text-wrap:balance}
+.quote span{display:block;margin-top:8px;color:var(--mut);font-size:14px}
+nav.tabs{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;padding:10px 14px;border-radius:999px;color:var(--mut);font-weight:600;white-space:nowrap;min-height:44px}
+nav.tabs button[aria-selected=true]{background:var(--acc);color:var(--bg);box-shadow:var(--ga)}
+@media(max-width:700px){nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;background:var(--card);border-top:1px solid var(--line);
+padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-between}
+nav.tabs button{flex:1;padding:8px 4px;font-size:12.5px;border-radius:12px}}
+@media(min-width:701px){body{padding-bottom:30px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.daynav h2{font-size:22px;text-transform:capitalize}
+.daynav .sub{color:var(--mut);font-size:14px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--ia);color:var(--itx);border:1px solid var(--ba);box-shadow:var(--ga);text-align:left;width:100%}
+.item.b{background:var(--ib);border-color:var(--bb);box-shadow:var(--gb)}
+.item .t{font:700 15px system-ui,Roboto,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .t small{display:block;font:500 11.5px system-ui;opacity:.7}
+.item .n{font-weight:600;font-size:15px;line-height:1.25}
+.item .n em{display:block;font-style:normal;font-size:12px;font-weight:500;opacity:.7}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--chk);display:grid;place-items:center;justify-self:end;background:var(--chkbg)}
+.item.done .chk{background:var(--chkon);border-color:var(--chkon);box-shadow:var(--ga)}
+.item.done .chk::after{content:"";width:12px;height:7px;border-left:3px solid var(--tick);border-bottom:3px solid var(--tick);transform:rotate(-45deg) translate(1px,-2px)}
+.item.done .n{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.item.now{outline:3px solid var(--acc);outline-offset:2px}
+.item.free{opacity:.8}
+.ring{display:flex;align-items:center;gap:16px}
+.ring svg{width:110px;height:110px;flex:none}
+.big{font:800 34px system-ui,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:14px}
+.goal{margin:12px 0}
+.goal .row{display:flex;justify-content:space-between;font-size:14px;font-weight:600;gap:8px}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--bar);box-shadow:var(--ga)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font:800 26px system-ui,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;min-height:120px}
+.wd h3{font-size:14px;text-transform:capitalize}
+.wd .pc{font:800 22px system-ui,Roboto,sans-serif;margin:4px 0}
+.wd ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.wd li{font-size:11.5px;line-height:1.2;padding:3px 5px;border-radius:6px;background:var(--ia);border:1px solid var(--ba);color:var(--itx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd li.b{background:var(--ib);border-color:var(--bb)}
+.wd li.d{text-decoration:line-through;opacity:.6}
+.wd.today{border:2px solid var(--acc);box-shadow:var(--ga)}
+@media(max-width:800px){.week{grid-template-columns:minmax(0,1fr)}.wd{min-height:0;display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}.wd ul{display:none}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.cell{aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.cell b{font-size:13px}.cell span{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.cell.empty{visibility:hidden}
+.cell.today{border:2px solid var(--acc);box-shadow:var(--ga)}
+@media(max-width:500px){.cell span{font-size:9.5px}.cell{padding:4px;border-radius:8px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend span{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--c);color:var(--htx);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+input,select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
+.btn{border:0;background:var(--acc);color:var(--bg);border-radius:12px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:#ffd6d6;color:#7a1010}
+.fig{position:relative;height:200px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.eday{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.eday button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;white-space:nowrap}
+.eday button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.erow{display:grid;grid-template-columns:86px 86px minmax(0,1fr) 130px 140px 44px 44px;gap:6px;align-items:center;padding:6px;border-radius:12px;background:var(--ia);border:1px solid var(--ba);margin-bottom:6px}
+.erow.b{background:var(--ib);border-color:var(--bb)}
+.erow input,.erow select{background:var(--inbg);color:var(--intx);border-color:var(--line);padding:8px}
+@media(max-width:760px){.erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"tt tt del" "ini fim bell" "cat meta meta"}.erow [data-bell]{grid-area:bell;min-width:44px;padding:0}
+.erow .tt{grid-area:tt}.erow [data-f=ini]{grid-area:ini}.erow [data-f=fim]{grid-area:fim}.erow [data-f=cat]{grid-area:cat}.erow [data-f=meta]{grid-area:meta}.erow [data-del]{grid-area:del;min-width:44px;padding:0}}
+.sync{font-size:12px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+section[hidden]{display:none}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.logo{width:46px;height:46px}
+.bell{border:1px solid var(--line);background:var(--inbg);border-radius:10px;min-width:44px;height:44px;display:grid;place-items:center;opacity:.45}
+.bell[aria-pressed=true]{opacity:1;border-color:var(--acc);box-shadow:var(--ga);color:var(--acc)}
+.sub{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+.sub button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
+.sub button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.switch{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}
+.switch input{appearance:none;-webkit-appearance:none;width:52px;height:30px;min-height:30px;padding:0;border-radius:999px;background:var(--line);position:relative;border:0;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--acc);box-shadow:var(--ga)}
+.switch input:checked::after{left:25px}
+[hidden]{display:none!important}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ia);border:1px solid var(--ba);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:var(--itx)}
+#onb,#loading{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
+#loading{display:grid;place-items:center;z-index:30}
+#loading .logo{width:120px;height:120px}
+#onb .wrap{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:40px}
+.opt{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px}
+.opt b{display:block;font-size:17px}.opt span{font-size:14px;color:var(--mut)}
+.opt i{font-style:normal;font-size:26px;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--ia);border:1px solid var(--ba);color:var(--acc)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{flex-direction:row;align-items:center;gap:0}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{display:grid;place-items:center;min-width:46px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
+.days input:checked+span{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.q{margin:18px 0 0}.q h3{font-size:16px;margin-bottom:8px}
+.err{color:#e5484d;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="loading" aria-label="Carregando"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,40 8,26 8,52" style="fill:var(--lg)" opacity=".35"/><circle cx="88" cy="28" r="10" style="fill:var(--lg)"/><circle cx="93" cy="24" r="9" style="fill:var(--bg)"/><circle cx="104" cy="46" r="2" fill="currentColor"/><circle cx="74" cy="18" r="1.8" fill="currentColor"/><polygon points="48,32 60,22 72,32" fill="currentColor"/><rect x="51" y="32" width="18" height="14" rx="2" style="fill:var(--lg)"/><polygon points="49,48 71,48 77,98 43,98" fill="currentColor"/><polygon points="46.5,68 73.5,68 74.6,78 45.4,78" style="fill:var(--fgr)"/><rect x="35" y="98" width="50" height="5" rx="2" fill="currentColor"/><path d="M14 110 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" style="stroke:var(--lg)" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+
+<div id="onb" hidden>
+  <div class="wrap" style="max-width:640px">
+    <div class="brandwrap" style="margin-bottom:18px"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,40 8,26 8,52" style="fill:var(--lg)" opacity=".35"/><circle cx="88" cy="28" r="10" style="fill:var(--lg)"/><circle cx="93" cy="24" r="9" style="fill:var(--bg)"/><circle cx="104" cy="46" r="2" fill="currentColor"/><circle cx="74" cy="18" r="1.8" fill="currentColor"/><polygon points="48,32 60,22 72,32" fill="currentColor"/><rect x="51" y="32" width="18" height="14" rx="2" style="fill:var(--lg)"/><polygon points="49,48 71,48 77,98 43,98" fill="currentColor"/><polygon points="46.5,68 73.5,68 74.6,78 45.4,78" style="fill:var(--fgr)"/><rect x="35" y="98" width="50" height="5" rx="2" fill="currentColor"/><path d="M14 110 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" style="stroke:var(--lg)" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div class="brand">Kairoz<small>o momento certo de agir</small></div></div>
+    <div id="onb-home">
+      <h2 style="font-size:24px;margin-bottom:6px">Vamos montar sua rotina</h2>
+      <p class="mut" style="margin-top:0">Escolha como quer começar. Depois você pode editar tudo.</p>
+      <label style="margin:14px 0">Como você quer ser chamado?<input id="onb-nome" autocomplete="given-name" placeholder="Seu nome"></label>
+      <button class="opt" data-go="wiz"><i>✦</i><div><b>Assistente rápido</b><span>Responda algumas perguntas e a rotina é montada para você.</span></div></button>
+      <button class="opt" data-go="mod"><i>▦</i><div><b>Modelos prontos</b><span>Escolha um modelo e ajuste depois.</span></div></button>
+      <button class="opt" data-go="rest"><i>↺</i><div><b>Restaurar backup</b><span>Já usa o Kairoz? Importe seu arquivo de backup.</span></div></button>
+      <input type="file" id="onb-file" accept=".json,application/json" hidden>
+      <div class="err" id="onb-err"></div>
+    </div>
+    <div id="onb-wiz" hidden>
+      <button class="btn ghost" data-go="home">‹ Voltar</button>
+      <h2 style="font-size:22px;margin:16px 0 4px">Assistente rápido</h2>
+      <div class="q"><h3>Sono</h3><div class="form"><label>Acordo às<input type="time" id="w-acorda" value="06:00"></label><label>Durmo às<input type="time" id="w-dorme" value="22:30"></label></div></div>
+      <div class="q"><h3>Trabalho</h3><div class="days" id="w-trab-d"></div><div class="form" style="margin-top:8px"><label>Começo<input type="time" id="w-trab-i" value="09:00"></label><label>Termino<input type="time" id="w-trab-f" value="18:00"></label></div></div>
+      <div class="q"><h3>Treino <span class="mut">(opcional)</span></h3><div class="days" id="w-tre-d"></div><div class="form" style="margin-top:8px"><label>Horário<input type="time" id="w-tre-h" value="18:30"></label><label>Duração (min)<input type="number" id="w-tre-m" value="60" min="10" step="5"></label></div></div>
+      <div class="q"><h3>Estudo <span class="mut">(opcional)</span></h3><div class="days" id="w-est-d"></div><div class="form" style="margin-top:8px"><label>Horário<input type="time" id="w-est-h" value="20:00"></label><label>Duração (min)<input type="number" id="w-est-m" value="60" min="10" step="5"></label></div></div>
+      <div class="q"><h3>Manhã</h3>
+        <label class="switch">Leitura pela manhã<input type="checkbox" id="w-leit" checked></label>
+        <label class="switch">Alongamento / meditação<input type="checkbox" id="w-med" checked></label>
+        <label class="switch">Planejamento da semana no domingo<input type="checkbox" id="w-plan" checked></label>
+      </div>
+      <div class="err" id="w-err"></div>
+      <button class="btn" id="w-ok" style="width:100%;margin-top:18px">Montar minha rotina</button>
+    </div>
+    <div id="onb-mod" hidden>
+      <button class="btn ghost" data-go="home">‹ Voltar</button>
+      <h2 style="font-size:22px;margin:16px 0 10px">Modelos prontos</h2>
+      <div id="mod-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<header>
+  <div class="top">
+    <div class="brandwrap"><svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,40 8,26 8,52" style="fill:var(--lg)" opacity=".35"/><circle cx="88" cy="28" r="10" style="fill:var(--lg)"/><circle cx="93" cy="24" r="9" style="fill:var(--bg)"/><circle cx="104" cy="46" r="2" fill="currentColor"/><circle cx="74" cy="18" r="1.8" fill="currentColor"/><polygon points="48,32 60,22 72,32" fill="currentColor"/><rect x="51" y="32" width="18" height="14" rx="2" style="fill:var(--lg)"/><polygon points="49,48 71,48 77,98 43,98" fill="currentColor"/><polygon points="46.5,68 73.5,68 74.6,78 45.4,78" style="fill:var(--fgr)"/><rect x="35" y="98" width="50" height="5" rx="2" fill="currentColor"/><path d="M14 110 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0 t12 0" style="stroke:var(--lg)" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div class="brand">Kairoz<small id="hello">Bom dia</small></div></div>
+    <button class="iconbtn" id="theme" aria-label="Alternar tema claro/escuro"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="quote" id="quote"><p></p><span></span></div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-v="hoje" aria-selected="true">Hoje</button>
+  <button role="tab" data-v="semana">Semana</button>
+  <button role="tab" data-v="mes">Mês</button>
+  <button role="tab" data-v="metas">Metas</button>
+  <button role="tab" data-v="registros">Registros</button>
+  <button role="tab" data-v="ajustes">Ajustes</button>
+</nav>
+
+<section id="v-hoje">
+  <div class="banner" id="bkbanner" hidden><span>Faz mais de uma semana desde o último backup.</span><button class="btn" id="bkgo" style="min-height:36px;padding:6px 12px">Fazer agora</button></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="daynav">
+        <button class="iconbtn" id="dprev" aria-label="Dia anterior">‹</button>
+        <div style="text-align:center"><h2 id="dtitle"></h2><div class="sub2 mut" id="dsub"></div></div>
+        <button class="iconbtn" id="dnext" aria-label="Próximo dia">›</button>
+      </div>
+      <div class="list" id="dlist"></div>
+      <div class="flex" style="margin-top:12px;justify-content:center"><button class="btn ghost" id="dtoday">Voltar para hoje</button></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card ring" id="dring"></div>
+      <div class="card"><h3>Metas da semana</h3><div id="dgoals"></div></div>
+      <div class="card"><h3>Sequência</h3><div class="big" id="streak">0</div><div class="mut" id="streaktxt"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-semana" hidden>
+  <div class="daynav"><button class="iconbtn" id="wprev" aria-label="Semana anterior">‹</button><div style="text-align:center"><h2>Semana</h2><div class="mut" id="wsub"></div></div><button class="iconbtn" id="wnext" aria-label="Próxima semana">›</button></div>
+  <div class="kpis" id="wkpis"></div>
+  <div class="week" id="wgrid"></div>
+</section>
+
+<section id="v-mes" hidden>
+  <div class="daynav"><button class="iconbtn" id="mprev" aria-label="Mês anterior">‹</button><h2 id="mtitle"></h2><button class="iconbtn" id="mnext" aria-label="Próximo mês">›</button></div>
+  <div class="kpis" id="mkpis"></div>
+  <div class="card"><div class="cal" id="mcal"></div>
+  <div class="legend"><span style="--c:var(--card)">sem dados</span><span style="--c:var(--h1)">&lt; 50%</span><span style="--c:var(--h2)">50–79%</span><span style="--c:var(--h3)">80%+</span></div></div>
+  <div class="card" style="margin-top:16px"><h3>Metas do mês</h3><div id="mgoals"></div></div>
+</section>
+
+<section id="v-metas" hidden>
+  <div class="grid2">
+    <div class="card"><h3>Esta semana</h3><div id="ggoalsW"></div></div>
+    <div class="card"><h3>Este mês</h3><div id="ggoalsM"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Editar metas semanais</h3>
+    <p class="note">Cada meta conta as atividades marcadas com o mesmo nome (Ajustes → Rotina → meta).</p>
+    <div id="gedit"></div>
+    <div class="flex" style="margin-top:10px"><button class="btn ghost" id="gadd">+ Nova meta</button>
+    <label style="flex-direction:row;align-items:center;gap:8px">Dia conta na sequência a partir de <input type="number" id="limiar" min="10" max="100" step="5" style="width:80px"> %</label></div>
+  </div>
+</section>
+
+<section id="v-registros" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h3>Registro semanal</h3>
+      <p class="note" style="margin-top:4px">Semana de <b id="rweek"></b> <button class="btn ghost" id="rprev" style="padding:4px 10px;min-height:32px">‹</button> <button class="btn ghost" id="rnext" style="padding:4px 10px;min-height:32px">›</button></p>
+      <form class="form" id="rform">
+        <label>Peso (kg)<input type="number" step="0.1" id="rpeso" inputmode="decimal"></label>
+        <label>Resultado (R$)<input type="number" step="0.01" id="rres" inputmode="decimal"></label>
+        <label>Operações<input type="number" step="1" min="0" id="rops" inputmode="numeric"></label>
+        <label>Acertos<input type="number" step="1" min="0" id="racc" inputmode="numeric"></label>
+        <button class="btn" type="submit">Salvar semana</button>
+      </form>
+    </div>
+    <div class="kpis" id="rkpis" style="margin:0"></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Peso</h3><div class="fig"><svg id="gpeso"></svg></div></div>
+    <div class="card"><h3>Resultado acumulado</h3><div class="fig"><svg id="gres"></svg></div></div>
+  </div>
+  <div class="card" style="margin-top:16px;overflow-x:auto"><h3>Histórico</h3><table id="rtable"></table></div>
+</section>
+
+<section id="v-ajustes" hidden>
+  <div class="sub" id="asub">
+    <button data-a="rotina" aria-pressed="true">Rotina</button>
+    <button data-a="notif" aria-pressed="false">Notificações</button>
+    <button data-a="backup" aria-pressed="false">Backup</button>
+    <button data-a="geral" aria-pressed="false">Geral</button>
+  </div>
+  <div class="card" id="a-rotina">
+    <p class="note" style="margin-top:0">Escolha o dia e edite horários, nomes, categoria e meta. O sino liga o aviso daquela atividade.</p>
+    <div class="eday" id="eday"></div>
+    <div id="elist"></div>
+    <div class="flex" style="margin-top:8px">
+      <button class="btn ghost" id="eadd">+ Atividade</button>
+      <button class="btn ghost" id="ecopy">Copiar este dia para…</button>
+      <select id="ecopyto" aria-label="Dia de destino"></select>
+    </div>
+  </div>
+  <div class="card" id="a-notif" hidden>
+    <label class="switch">Notificações ativadas<input type="checkbox" id="n-on"></label>
+    <label class="switch">Avisar com antecedência de
+      <select id="n-min" style="width:auto"><option value="0">na hora</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></label>
+    <h3 style="margin:18px 0 4px">Quais atividades avisam</h3>
+    <p class="note" style="margin-top:0">Vale para a atividade em todos os dias em que ela aparece. Para ajustar um dia específico, use o sino em Ajustes → Rotina.</p>
+    <div id="n-list"></div>
+    <div class="flex" style="margin-top:14px">
+      <button class="btn ghost" id="n-test">Testar notificação</button>
+      <button class="btn ghost" id="n-exact">Permitir horário exato</button>
+    </div>
+    <p class="note" id="n-status"></p>
+  </div>
+  <div class="card" id="a-backup" hidden>
+    <h3>Backup</h3>
+    <p class="note" style="margin-top:4px">O backup guarda rotina, marcações, metas, peso e trades em um arquivo. Ao exportar, escolha onde salvar: Google Drive, OneDrive, Dropbox, e-mail ou WhatsApp.</p>
+    <p class="mut" id="bk-last"></p>
+    <div class="flex">
+      <button class="btn" id="bk-exp">Exportar backup</button>
+      <button class="btn ghost" id="bk-imp">Importar backup</button>
+      <input type="file" id="bk-file" accept=".json,application/json" hidden>
+    </div>
+    <p class="note">Para trocar de celular: exporte aqui, instale o Kairoz no aparelho novo e escolha “Restaurar backup” na primeira tela.</p>
+  </div>
+  <div class="card" id="a-geral" hidden>
+    <label>Seu nome<input id="g-nome"></label>
+    <label class="switch" style="margin-top:8px">Tema escuro<input type="checkbox" id="g-dark"></label>
+    <div class="flex" style="margin-top:16px"><button class="btn danger" id="g-reset">Começar do zero</button></div>
+    <p class="note">“Começar do zero” abre a configuração inicial de novo. Faça um backup antes, se quiser guardar seus dados.</p>
+    <p class="note">Kairoz · versão 1.0</p>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const QUOTES = [{"t": "Não é que tenhamos pouco tempo, é que desperdiçamos muito.", "a": "Sêneca", "c": "Sobre a brevidade da vida"}, {"t": "Sofremos mais na imaginação do que na realidade.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Enquanto adiamos, a vida passa.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Sorte é o que acontece quando a preparação encontra a oportunidade.", "a": "Sêneca", "c": "atribuída"}, {"t": "Não é porque as coisas são difíceis que não ousamos; é porque não ousamos que elas são difíceis.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Se um homem não sabe a que porto se dirige, nenhum vento lhe é favorável.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "A dificuldade fortalece a mente, como o trabalho fortalece o corpo.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Começa já a viver, e conta cada dia como uma vida à parte.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Pobre não é quem tem pouco, mas quem deseja mais.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Enquanto ensinamos, aprendemos.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Nenhum homem é livre se não for senhor de si mesmo.", "a": "Sêneca", "c": "atribuída"}, {"t": "O fogo prova o ouro; a adversidade, os homens fortes.", "a": "Sêneca", "c": "Sobre a providência"}, {"t": "A maior parte da vida escapa a quem faz mal; grande parte, a quem nada faz.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Retira-te para dentro de ti mesmo tanto quanto puderes.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Associa-te àqueles que te tornarão melhor.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Todo novo começo vem do fim de algum outro começo.", "a": "Sêneca", "c": "atribuída"}, {"t": "A vida, se bem usada, é longa.", "a": "Sêneca", "c": "Sobre a brevidade da vida"}, {"t": "Quem está em todo lugar não está em lugar nenhum.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Há mais coisas que nos assustam do que coisas que nos esmagam.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "A raiva: um ácido que faz mais mal ao recipiente que o guarda do que àquilo em que é derramado.", "a": "Sêneca", "c": "Sobre a ira"}, {"t": "Apressa-te a viver bem e pensa que cada dia é, por si só, uma vida.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Nada é tão nosso quanto o tempo.", "a": "Sêneca", "c": "Cartas a Lucílio"}, {"t": "Um presente consiste não no que é feito ou dado, mas na intenção de quem dá.", "a": "Sêneca", "c": "Sobre os benefícios"}, {"t": "Você tem poder sobre sua mente, não sobre os acontecimentos. Perceba isso e encontrará força.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "O impedimento à ação faz avançar a ação. O que está no caminho torna-se o caminho.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "A felicidade da sua vida depende da qualidade dos seus pensamentos.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Não perca mais tempo discutindo o que um bom homem deve ser. Seja um.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Pela manhã, quando custar a levantar, lembre-se: estou me levantando para fazer o trabalho de um ser humano.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Se não é certo, não faça; se não é verdade, não diga.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Faça cada ato da sua vida como se fosse o último.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "A melhor vingança é não ser como quem te feriu.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Tudo o que ouvimos é uma opinião, não um fato. Tudo o que vemos é uma perspectiva, não a verdade.", "a": "Marco Aurélio", "c": "atribuída"}, {"t": "Muito pouco é necessário para uma vida feliz; está tudo dentro de você, no seu modo de pensar.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "A alma se tinge da cor dos seus pensamentos.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Concentre-se a cada momento em fazer bem o que está diante de você.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Nunca deixe o futuro perturbá-lo. Você o enfrentará com as mesmas armas da razão que hoje o armam contra o presente.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Perder é apenas mudar.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Não aja como se fosse viver dez mil anos.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Quão mais graves são as consequências da raiva do que as suas causas.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Olhe para dentro. Dentro está a fonte do bem, que jorra sempre se você continuar cavando.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "O universo é mudança; a vida é opinião.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Aceite as coisas às quais o destino o liga e ame as pessoas com quem o destino o reúne.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Se alguém pode me mostrar que penso ou ajo errado, mudarei com prazer. Busco a verdade.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "A arte de viver é mais parecida com a luta do que com a dança.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Limite-se ao presente.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Quando acordar, diga a si mesmo: hoje vou encontrar dificuldades. E esteja pronto.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Pratique também naquilo que você desespera de conseguir.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Não espere a República de Platão; contente-se com o menor progresso.", "a": "Marco Aurélio", "c": "Meditações"}, {"t": "Não são as coisas que nos perturbam, mas as opiniões que temos sobre elas.", "a": "Epicteto", "c": "Manual"}, {"t": "Algumas coisas estão sob nosso controle e outras não.", "a": "Epicteto", "c": "Manual"}, {"t": "Primeiro diga a si mesmo o que você quer ser; depois faça o que precisa ser feito.", "a": "Epicteto", "c": "Discursos"}, {"t": "Nenhum homem é livre se não é senhor de si mesmo.", "a": "Epicteto", "c": "Fragmentos"}, {"t": "É impossível alguém aprender aquilo que acha que já sabe.", "a": "Epicteto", "c": "Discursos"}, {"t": "Se quer melhorar, aceite ser visto como tolo e ignorante.", "a": "Epicteto", "c": "Manual"}, {"t": "Temos dois ouvidos e uma boca para ouvirmos o dobro do que falamos.", "a": "Epicteto", "c": "atribuída"}, {"t": "Nenhuma grande coisa é criada de repente.", "a": "Epicteto", "c": "Discursos"}, {"t": "A riqueza não consiste em ter grandes posses, mas em ter poucas necessidades.", "a": "Epicteto", "c": "atribuída"}, {"t": "As circunstâncias não fazem o homem; apenas o revelam a si mesmo.", "a": "Epicteto", "c": "atribuída"}, {"t": "Não explique sua filosofia. Incorpore-a.", "a": "Epicteto", "c": "Manual, paráfrase"}, {"t": "Quanto maior a dificuldade, maior a glória em superá-la.", "a": "Epicteto", "c": "atribuída"}, {"t": "Não deseje que as coisas aconteçam como você quer; deseje que aconteçam como acontecem, e você viverá bem.", "a": "Epicteto", "c": "Manual"}, {"t": "Seja qual for o hábito que você quer, pratique-o.", "a": "Epicteto", "c": "Discursos"}, {"t": "Por quanto tempo ainda vai esperar para exigir de si o melhor?", "a": "Epicteto", "c": "Manual"}, {"t": "Quem ri de si mesmo nunca deixará de ter do que rir.", "a": "Epicteto", "c": "atribuída"}, {"t": "O homem sábio não se aflige pelo que não tem, mas se alegra com o que tem.", "a": "Epicteto", "c": "Fragmentos"}, {"t": "Cuide dos detalhes; o hábito se forma nas pequenas coisas.", "a": "Epicteto", "c": "Discursos, paráfrase"}, {"t": "O vento apaga uma vela e alimenta o fogo. Você quer ser o fogo e desejar o vento.", "a": "Nassim Nicholas Taleb", "c": "Antifrágil"}, {"t": "Antifragilidade vai além da resiliência: o resiliente resiste ao choque; o antifrágil melhora.", "a": "Nassim Nicholas Taleb", "c": "Antifrágil"}, {"t": "Não me diga o que você pensa, me diga o que você tem no seu portfólio.", "a": "Nassim Nicholas Taleb", "c": "Skin in the Game"}, {"t": "Nunca pergunte a um barbeiro se você precisa de um corte de cabelo.", "a": "Nassim Nicholas Taleb", "c": "Skin in the Game, citando ditado"}, {"t": "Para ganhar dinheiro, primeiro é preciso sobreviver.", "a": "Nassim Nicholas Taleb", "c": "Skin in the Game, paráfrase"}, {"t": "Ausência de evidência não é evidência de ausência.", "a": "Nassim Nicholas Taleb", "c": "A Lógica do Cisne Negro"}, {"t": "Os três vícios mais nocivos: heroína, carboidratos e salário mensal.", "a": "Nassim Nicholas Taleb", "c": "A Cama de Procrusto"}, {"t": "Se você vê uma fraude e não diz que é fraude, você é uma fraude.", "a": "Nassim Nicholas Taleb", "c": "Skin in the Game"}, {"t": "O que não mata me torna mais forte — mas só se eu tiver margem para errar.", "a": "Nassim Nicholas Taleb", "c": "Antifrágil, paráfrase"}, {"t": "A sorte favorece os preparados.", "a": "Nassim Nicholas Taleb", "c": "Iludidos pelo Acaso, citando Pasteur"}, {"t": "Nunca atravesse um rio só porque ele tem, em média, um metro de profundidade.", "a": "Nassim Nicholas Taleb", "c": "A Lógica do Cisne Negro"}, {"t": "A robustez está no que você evita, não no que você faz.", "a": "Nassim Nicholas Taleb", "c": "Antifrágil, paráfrase"}, {"t": "Ser rico é ter tempo livre para fazer o que quiser.", "a": "Nassim Nicholas Taleb", "c": "A Cama de Procrusto, paráfrase"}, {"t": "Não confunda sorte com competência.", "a": "Nassim Nicholas Taleb", "c": "Iludidos pelo Acaso"}, {"t": "Um peru alimentado por mil dias tem cada vez mais certeza de que o fazendeiro o ama — até o Dia de Ação de Graças.", "a": "Nassim Nicholas Taleb", "c": "A Lógica do Cisne Negro"}, {"t": "Quem não arrisca a própria pele não deveria dar conselhos.", "a": "Nassim Nicholas Taleb", "c": "Skin in the Game, paráfrase"}, {"t": "A história não rasteja; ela salta.", "a": "Nassim Nicholas Taleb", "c": "A Lógica do Cisne Negro"}, {"t": "Os livros que você não leu são mais importantes do que os que leu.", "a": "Nassim Nicholas Taleb", "c": "A Lógica do Cisne Negro, a antibiblioteca"}, {"t": "Fique com fome, fique tolo.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Você não consegue ligar os pontos olhando para frente; só consegue ligá-los olhando para trás.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Seu tempo é limitado, então não o desperdice vivendo a vida de outra pessoa.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "A única maneira de fazer um ótimo trabalho é amar o que você faz.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Foco significa dizer não às cem outras boas ideias.", "a": "Steve Jobs", "c": "WWDC, 1997"}, {"t": "Inovação é dizer não a mil coisas.", "a": "Steve Jobs", "c": "atribuída, 1997"}, {"t": "Simplicidade pode ser mais difícil que complexidade.", "a": "Steve Jobs", "c": "BusinessWeek, 1998"}, {"t": "Sou tão orgulhoso do que não fizemos quanto do que fizemos.", "a": "Steve Jobs", "c": "BusinessWeek, 2004"}, {"t": "Seja um padrão de qualidade. Algumas pessoas não estão acostumadas a um ambiente onde se espera excelência.", "a": "Steve Jobs", "c": "atribuída"}, {"t": "Ter a coragem de seguir seu coração e sua intuição. Eles já sabem o que você realmente quer se tornar.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Lembrar que vou morrer em breve é a ferramenta mais importante que encontrei para fazer as grandes escolhas.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Se hoje fosse o último dia da minha vida, eu gostaria de fazer o que vou fazer hoje?", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Design não é só como parece. Design é como funciona.", "a": "Steve Jobs", "c": "New York Times, 2003"}, {"t": "Os verdadeiros artistas entregam.", "a": "Steve Jobs", "c": "Lema interno do Macintosh, 1983"}, {"t": "Às vezes a vida vai te acertar a cabeça com um tijolo. Não perca a fé.", "a": "Steve Jobs", "c": "Discurso em Stanford, 2005"}, {"t": "Regra nº 1: nunca perca dinheiro. Regra nº 2: nunca esqueça a regra nº 1.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Seja temeroso quando os outros forem gananciosos, e ganancioso quando os outros forem temerosos.", "a": "Warren Buffett", "c": "Carta aos acionistas, 1986"}, {"t": "Preço é o que você paga. Valor é o que você leva.", "a": "Warren Buffett", "c": "Carta aos acionistas, 2008"}, {"t": "Risco vem de não saber o que você está fazendo.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "O mercado de ações é um mecanismo para transferir dinheiro dos impacientes para os pacientes.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Leva 20 anos para construir uma reputação e cinco minutos para arruiná-la.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Alguém está sentado à sombra hoje porque alguém plantou uma árvore há muito tempo.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Só quando a maré baixa você descobre quem estava nadando pelado.", "a": "Warren Buffett", "c": "Carta aos acionistas, 2001"}, {"t": "A diferença entre pessoas bem-sucedidas e muito bem-sucedidas é que as muito bem-sucedidas dizem não a quase tudo.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "O melhor investimento que você pode fazer é em si mesmo.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Não é preciso ser um gênio. Investir não é um jogo em que quem tem QI 160 vence quem tem 130.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Nosso período de manutenção favorito é para sempre.", "a": "Warren Buffett", "c": "Carta aos acionistas, 1988"}, {"t": "Os hábitos da mente são leves demais para serem sentidos até ficarem pesados demais para serem quebrados.", "a": "Warren Buffett", "c": "citando Samuel Johnson"}, {"t": "Você não precisa fazer coisas extraordinárias para obter resultados extraordinários.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Ampla diversificação só é necessária quando os investidores não entendem o que estão fazendo.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "O investidor de hoje não lucra com o crescimento de ontem.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Nunca teste a profundidade de um rio com os dois pés.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Se você não encontrar uma forma de ganhar dinheiro enquanto dorme, trabalhará até morrer.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Escolha sua companhia com cuidado: você tende a se parecer com as pessoas com quem anda.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Não economize o que sobra depois de gastar; gaste o que sobra depois de economizar.", "a": "Warren Buffett", "c": "atribuída"}, {"t": "Grandes oportunidades aparecem raramente. Quando chover ouro, use um balde, não um dedal.", "a": "Warren Buffett", "c": "Carta aos acionistas, 2009"}, {"t": "O mais importante a fazer quando você se encontra num buraco é parar de cavar.", "a": "Warren Buffett", "c": "Carta aos acionistas, 2006"}, {"t": "Nada na vida é tão importante quanto você pensa que é enquanto está pensando nisso.", "a": "Daniel Kahneman", "c": "Rápido e Devagar"}, {"t": "Somos cegos para a nossa cegueira.", "a": "Daniel Kahneman", "c": "Rápido e Devagar"}, {"t": "O que você vê é tudo o que existe.", "a": "Daniel Kahneman", "c": "Rápido e Devagar, WYSIATI"}, {"t": "As perdas pesam mais do que os ganhos.", "a": "Daniel Kahneman", "c": "Rápido e Devagar, aversão à perda"}, {"t": "A confiança é um sentimento, não uma prova de que você está certo.", "a": "Daniel Kahneman", "c": "Rápido e Devagar, paráfrase"}, {"t": "Uma forma confiável de fazer as pessoas acreditarem em mentiras é a repetição frequente.", "a": "Daniel Kahneman", "c": "Rápido e Devagar"}, {"t": "Ruído: onde há julgamento, há ruído — e mais do que você imagina.", "a": "Daniel Kahneman", "c": "Ruído"}, {"t": "O esforço mental é seletivo: preste atenção onde importa.", "a": "Daniel Kahneman", "c": "Rápido e Devagar, paráfrase"}, {"t": "Por que esconder as deficiências em vez de superá-las?", "a": "Carol Dweck", "c": "Mindset"}, {"t": "Ainda não. O poder do 'ainda' muda tudo.", "a": "Carol Dweck", "c": "TED, O poder de acreditar que se pode melhorar"}, {"t": "Habilidades podem ser cultivadas por meio do esforço.", "a": "Carol Dweck", "c": "Mindset"}, {"t": "Não se trata de ser bom; trata-se de ficar melhor.", "a": "Carol Dweck", "c": "Mindset, paráfrase"}, {"t": "O fracasso é uma ação, não uma identidade.", "a": "Carol Dweck", "c": "Mindset, paráfrase"}, {"t": "Ame o processo, não só o resultado.", "a": "Carol Dweck", "c": "Mindset, paráfrase"}, {"t": "Há exatamente duas coisas que determinam como nossa vida acontece: a qualidade das decisões e a sorte.", "a": "Annie Duke", "c": "Pensar em Apostas"}, {"t": "Resultado ruim não significa decisão ruim.", "a": "Annie Duke", "c": "Pensar em Apostas, paráfrase"}, {"t": "Ser bom em decidir é ser bom em dizer 'não tenho certeza'.", "a": "Annie Duke", "c": "Pensar em Apostas, paráfrase"}, {"t": "Um pré-mortem é investigar algo terrível antes que aconteça.", "a": "Annie Duke", "c": "Pensar em Apostas"}, {"t": "Quer apostar? A pergunta que obriga a calibrar a própria certeza.", "a": "Annie Duke", "c": "Pensar em Apostas, paráfrase"}, {"t": "Desistir na hora certa é uma habilidade, não uma fraqueza.", "a": "Annie Duke", "c": "Quit, paráfrase"}, {"t": "Um evento previsto para acontecer 30% das vezes vai acontecer bastante.", "a": "Annie Duke", "c": "Pensar em Apostas"}, {"t": "Separe a qualidade da decisão da qualidade do resultado.", "a": "Annie Duke", "c": "Pensar em Apostas, paráfrase"}, {"t": "Errei mais de 9 mil arremessos na carreira. Perdi quase 300 jogos. Falhei de novo e de novo. Por isso tive sucesso.", "a": "Michael Jordan", "c": "Comercial Nike, 1997"}, {"t": "Posso aceitar o fracasso; todo mundo falha em algo. Mas não posso aceitar não tentar.", "a": "Michael Jordan", "c": "I Can't Accept Not Trying"}, {"t": "Talento vence jogos, mas trabalho em equipe e inteligência vencem campeonatos.", "a": "Michael Jordan", "c": "atribuída"}, {"t": "Se você encontrar um muro, não se vire e desista. Descubra como escalá-lo, atravessá-lo ou contorná-lo.", "a": "Michael Jordan", "c": "atribuída"}, {"t": "Alguns querem que aconteça, outros desejam que aconteça, outros fazem acontecer.", "a": "Michael Jordan", "c": "atribuída"}, {"t": "Passo a passo. Não vejo outra forma de realizar algo.", "a": "Michael Jordan", "c": "I Can't Accept Not Trying"}, {"t": "Você precisa esperar coisas de si mesmo antes de conseguir fazê-las.", "a": "Michael Jordan", "c": "atribuída"}, {"t": "Os fundamentos nunca mudam.", "a": "Michael Jordan", "c": "atribuída"}, {"t": "Limites, como medos, muitas vezes são apenas ilusões.", "a": "Michael Jordan", "c": "Discurso no Hall da Fama, 2009"}, {"t": "Seja quem você for, seja qual for a posição social que você tenha, tenha sempre como meta muita força, muita determinação.", "a": "Ayrton Senna", "c": "entrevista"}, {"t": "No que diz respeito ao empenho, ao compromisso, ao esforço, à dedicação, não existe meio-termo.", "a": "Ayrton Senna", "c": "entrevista"}, {"t": "Se você não vai mais em busca de uma brecha, você não é mais um piloto.", "a": "Ayrton Senna", "c": "entrevista a Jackie Stewart, 1990"}, {"t": "Eu não tenho ídolos. Admiro o trabalho, a dedicação e a competência.", "a": "Ayrton Senna", "c": "entrevista"}, {"t": "O importante é ganhar. Tudo e sempre.", "a": "Ayrton Senna", "c": "entrevista"}, {"t": "Quanto mais você melhora, mais percebe o quanto ainda pode melhorar.", "a": "Ayrton Senna", "c": "atribuída"}, {"t": "Com todas as dificuldades, temos que seguir em frente.", "a": "Ayrton Senna", "c": "entrevista"}, {"t": "Eu tive que trabalhar muito duro para fazer parecer fácil.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "Você pode trabalhar mais do que achava possível e ainda assim perder.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "É só um ponto.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "Energia negativa é energia desperdiçada.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "Dê o seu melhor. Arrisque seus golpes. Jogue livre. Tente de tudo.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "'Sem esforço' é um mito.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "A vida é muito maior que a quadra.", "a": "Roger Federer", "c": "Discurso em Dartmouth, 2024"}, {"t": "A mudança não virá se esperarmos por outra pessoa ou outro momento. Nós somos quem esperávamos.", "a": "Barack Obama", "c": "Discurso, 2008"}, {"t": "Sim, nós podemos.", "a": "Barack Obama", "c": "Campanha de 2008"}, {"t": "O progresso nem sempre vem em linha reta.", "a": "Barack Obama", "c": "atribuída"}, {"t": "A melhor forma de não se sentir impotente é se levantar e fazer algo.", "a": "Barack Obama", "c": "atribuída"}, {"t": "O futuro recompensa quem segue em frente.", "a": "Barack Obama", "c": "Discurso, 2012"}, {"t": "Transformar o impossível em possível.", "a": "Guilherme Benchimol", "c": "lema da XP, citado em 'Na Raça'"}, {"t": "Somos o que fazemos repetidamente. Excelência, então, não é um ato, mas um hábito.", "a": "Will Durant", "c": "resumindo Aristóteles"}, {"t": "A paciência é amarga, mas seu fruto é doce.", "a": "Jean-Jacques Rousseau", "c": "Emílio"}, {"t": "Conhece-te a ti mesmo.", "a": "Inscrição do Templo de Delfos", "c": "via Sócrates"}, {"t": "Uma vida não examinada não vale a pena ser vivida.", "a": "Sócrates", "c": "Apologia, de Platão"}, {"t": "A jornada de mil milhas começa com um único passo.", "a": "Lao-Tsé", "c": "Tao Te Ching"}, {"t": "Não importa quão devagar você vá, desde que não pare.", "a": "Confúcio", "c": "atribuída"}, {"t": "Quem conhece os outros é sábio; quem conhece a si mesmo é iluminado.", "a": "Lao-Tsé", "c": "Tao Te Ching"}, {"t": "Aquele que tem um porquê para viver pode suportar quase qualquer como.", "a": "Friedrich Nietzsche", "c": "Crepúsculo dos Ídolos"}, {"t": "O que não me mata me fortalece.", "a": "Friedrich Nietzsche", "c": "Crepúsculo dos Ídolos"}, {"t": "Tudo pode ser tirado de um homem, menos a última das liberdades: escolher sua atitude.", "a": "Viktor Frankl", "c": "Em Busca de Sentido"}, {"t": "Entre o estímulo e a resposta há um espaço. Nesse espaço está nosso poder de escolher.", "a": "Viktor Frankl", "c": "atribuída, popularizada por Covey"}, {"t": "Quando não podemos mais mudar uma situação, somos desafiados a mudar a nós mesmos.", "a": "Viktor Frankl", "c": "Em Busca de Sentido"}, {"t": "A felicidade depende de nós mesmos.", "a": "Aristóteles", "c": "Ética a Nicômaco, paráfrase"}, {"t": "O começo é a metade do todo.", "a": "Aristóteles", "c": "Política, citando provérbio"}, {"t": "Pense devagar, aja rápido.", "a": "Provérbio grego", "c": "atribuído"}, {"t": "Penso, logo existo.", "a": "René Descartes", "c": "Discurso do Método"}, {"t": "O homem está condenado a ser livre.", "a": "Jean-Paul Sartre", "c": "O Existencialismo é um Humanismo"}, {"t": "É preciso imaginar Sísifo feliz.", "a": "Albert Camus", "c": "O Mito de Sísifo"}, {"t": "No meio do inverno, descobri que havia em mim um verão invencível.", "a": "Albert Camus", "c": "Retorno a Tipasa"}, {"t": "Todos os problemas da humanidade vêm da incapacidade do homem de ficar sentado quieto num quarto, sozinho.", "a": "Blaise Pascal", "c": "Pensamentos"}, {"t": "Escrevi uma carta longa porque não tive tempo de fazê-la curta.", "a": "Blaise Pascal", "c": "Cartas Provinciais"}, {"t": "Se eu vi mais longe, foi por estar sobre os ombros de gigantes.", "a": "Isaac Newton", "c": "Carta a Robert Hooke, 1675"}, {"t": "Investir em conhecimento rende sempre os melhores juros.", "a": "Benjamin Franklin", "c": "atribuída"}, {"t": "Ao falhar em se preparar, você se prepara para falhar.", "a": "Benjamin Franklin", "c": "atribuída"}, {"t": "Perdeu tempo? Tempo é dinheiro.", "a": "Benjamin Franklin", "c": "Conselhos a um jovem comerciante, 1748"}, {"t": "Deitar cedo e cedo levantar dá saúde, riqueza e sabedoria.", "a": "Benjamin Franklin", "c": "Almanaque do Pobre Ricardo"}, {"t": "Não é o crítico que importa. O crédito pertence ao homem que está de fato na arena.", "a": "Theodore Roosevelt", "c": "Discurso 'O Homem na Arena', 1910"}, {"t": "Faça o que puder, com o que tiver, onde estiver.", "a": "Theodore Roosevelt", "c": "Autobiografia, citando Squire Bill Widener"}, {"t": "Comparação é o ladrão da alegria.", "a": "Theodore Roosevelt", "c": "atribuída"}, {"t": "Sempre parece impossível até que seja feito.", "a": "Nelson Mandela", "c": "atribuída"}, {"t": "Eu nunca perco. Ou eu ganho, ou eu aprendo.", "a": "Nelson Mandela", "c": "atribuída"}, {"t": "A educação é a arma mais poderosa que você pode usar para mudar o mundo.", "a": "Nelson Mandela", "c": "Discurso, 2003"}, {"t": "Se você está passando pelo inferno, continue andando.", "a": "Winston Churchill", "c": "atribuída"}, {"t": "Nunca, nunca, nunca desista.", "a": "Winston Churchill", "c": "Discurso em Harrow, 1941"}, {"t": "Um pessimista vê a dificuldade em cada oportunidade; um otimista vê a oportunidade em cada dificuldade.", "a": "Winston Churchill", "c": "atribuída"}, {"t": "Planos são inúteis, mas planejar é indispensável.", "a": "Dwight D. Eisenhower", "c": "Discurso, 1957"}, {"t": "O que é importante raramente é urgente, e o que é urgente raramente é importante.", "a": "Dwight D. Eisenhower", "c": "Discurso, 1954, paráfrase"}, {"t": "A melhor maneira de prever o futuro é criá-lo.", "a": "Peter Drucker", "c": "atribuída"}, {"t": "Não há nada tão inútil quanto fazer com grande eficiência algo que não deveria ser feito.", "a": "Peter Drucker", "c": "Harvard Business Review, 1963"}, {"t": "O que é medido é gerenciado.", "a": "Peter Drucker", "c": "atribuída"}, {"t": "A cultura come a estratégia no café da manhã.", "a": "Peter Drucker", "c": "atribuída"}, {"t": "Dê-me seis horas para derrubar uma árvore e passarei as quatro primeiras afiando o machado.", "a": "Provérbio popular", "c": "frequentemente atribuído a Lincoln"}, {"t": "Eu ando devagar, mas nunca ando para trás.", "a": "Abraham Lincoln", "c": "atribuída"}, {"t": "A disciplina é escolher entre o que você quer agora e o que você mais quer.", "a": "Abraham Lincoln", "c": "atribuída"}, {"t": "A simplicidade é o último grau de sofisticação.", "a": "Leonardo da Vinci", "c": "atribuída"}, {"t": "O aprendizado nunca esgota a mente.", "a": "Leonardo da Vinci", "c": "Cadernos"}, {"t": "Sinto-me como aquele que, tendo aprendido a ler, quer aprender ainda mais.", "a": "Leonardo da Vinci", "c": "Cadernos, paráfrase"}, {"t": "Impossível é uma palavra que só se encontra no dicionário dos tolos.", "a": "Napoleão Bonaparte", "c": "atribuída"}, {"t": "A coragem não é a ausência do medo, mas o triunfo sobre ele.", "a": "Nelson Mandela", "c": "Longa Caminhada até a Liberdade, paráfrase"}, {"t": "A verdadeira medida de um homem não está onde ele se encontra nos momentos de conforto, mas nos momentos de desafio.", "a": "Martin Luther King Jr.", "c": "A Força de Amar"}, {"t": "Dê o primeiro passo com fé. Você não precisa ver a escada inteira.", "a": "Martin Luther King Jr.", "c": "atribuída"}, {"t": "Se não pode voar, corra. Se não pode correr, ande. Mas continue em frente.", "a": "Martin Luther King Jr.", "c": "Discurso, 1967"}, {"t": "Gênio é 1% inspiração e 99% transpiração.", "a": "Thomas Edison", "c": "Harper's Monthly, 1932"}, {"t": "Não falhei. Apenas descobri 10 mil formas que não funcionam.", "a": "Thomas Edison", "c": "atribuída"}, {"t": "Nossa maior fraqueza está em desistir. A forma mais certa de vencer é tentar mais uma vez.", "a": "Thomas Edison", "c": "atribuída"}, {"t": "Imaginação é mais importante que conhecimento.", "a": "Albert Einstein", "c": "Entrevista ao Saturday Evening Post, 1929"}, {"t": "A vida é como andar de bicicleta: para manter o equilíbrio, é preciso continuar se movendo.", "a": "Albert Einstein", "c": "Carta ao filho Eduard, 1930"}, {"t": "Não é que eu seja tão inteligente; é que fico mais tempo com os problemas.", "a": "Albert Einstein", "c": "atribuída"}, {"t": "Quem nunca cometeu um erro nunca tentou nada novo.", "a": "Albert Einstein", "c": "atribuída"}, {"t": "A persistência é o caminho do êxito.", "a": "Charles Chaplin", "c": "atribuída"}, {"t": "A vida é uma tragédia vista de perto, mas uma comédia vista de longe.", "a": "Charles Chaplin", "c": "atribuída"}, {"t": "Ou você conduz o dia, ou o dia conduz você.", "a": "Jim Rohn", "c": "atribuída"}, {"t": "Disciplina é a ponte entre metas e realizações.", "a": "Jim Rohn", "c": "atribuída"}, {"t": "Você é a média das cinco pessoas com quem mais convive.", "a": "Jim Rohn", "c": "atribuída"}, {"t": "Sucesso não é algo que você persegue; é algo que você atrai pela pessoa que se torna.", "a": "Jim Rohn", "c": "atribuída"}, {"t": "Ou você paga o preço da disciplina, ou o preço do arrependimento.", "a": "Jim Rohn", "c": "atribuída"}, {"t": "Inverta, sempre inverta.", "a": "Charlie Munger", "c": "citando Carl Jacobi"}, {"t": "O grande dinheiro não está em comprar e vender, mas em esperar.", "a": "Charlie Munger", "c": "atribuída"}, {"t": "Passe cada dia tentando ser um pouco mais sábio do que era quando acordou.", "a": "Charlie Munger", "c": "Discurso na USC, 2007"}, {"t": "Tudo o que quero saber é onde vou morrer, para nunca ir lá.", "a": "Charlie Munger", "c": "Discurso em Harvard, 1986, paráfrase"}, {"t": "Três coisas arruínam pessoas: drogas, álcool e alavancagem.", "a": "Charlie Munger", "c": "Reunião Berkshire"}, {"t": "Saiba o que você possui e saiba por que possui.", "a": "Peter Lynch", "c": "One Up on Wall Street"}, {"t": "Muito mais dinheiro foi perdido por investidores se preparando para correções do que nas próprias correções.", "a": "Peter Lynch", "c": "atribuída"}, {"t": "Dor + Reflexão = Progresso.", "a": "Ray Dalio", "c": "Princípios"}, {"t": "Quem vive pela bola de cristal está destinado a comer vidro moído.", "a": "Ray Dalio", "c": "Princípios, citando ditado"}, {"t": "Abrace a realidade e lide com ela.", "a": "Ray Dalio", "c": "Princípios"}, {"t": "Diversificar bem é o Santo Graal do investimento.", "a": "Ray Dalio", "c": "Princípios, paráfrase"}, {"t": "O mercado pode permanecer irracional por mais tempo do que você pode permanecer solvente.", "a": "Ditado de mercado", "c": "atribuído a John Maynard Keynes"}, {"t": "Corte as perdas e deixe os lucros correrem.", "a": "David Ricardo", "c": "atribuída, regra clássica de mercado"}, {"t": "Não há nada novo em Wall Street. O que acontece hoje já aconteceu antes e vai acontecer de novo.", "a": "Jesse Livermore", "c": "Reminiscências de um Operador da Bolsa"}, {"t": "O dinheiro é feito sentando, não negociando.", "a": "Jesse Livermore", "c": "Reminiscências de um Operador da Bolsa, paráfrase"}, {"t": "O mercado nunca está errado; as opiniões frequentemente estão.", "a": "Jesse Livermore", "c": "atribuída"}, {"t": "O investidor inteligente é um realista que vende para otimistas e compra de pessimistas.", "a": "Benjamin Graham", "c": "O Investidor Inteligente"}, {"t": "No curto prazo o mercado é uma máquina de votar; no longo prazo, uma balança.", "a": "Benjamin Graham", "c": "via Warren Buffett"}, {"t": "O maior problema do investidor — e seu pior inimigo — provavelmente é ele mesmo.", "a": "Benjamin Graham", "c": "O Investidor Inteligente"}, {"t": "Fazer dinheiro tem pouco a ver com o quanto você é inteligente e muito a ver com como você se comporta.", "a": "Morgan Housel", "c": "A Psicologia Financeira"}, {"t": "Riqueza é o que você não vê.", "a": "Morgan Housel", "c": "A Psicologia Financeira"}, {"t": "A capacidade de fazer o que quiser, quando quiser, com quem quiser, é o maior dividendo do dinheiro.", "a": "Morgan Housel", "c": "A Psicologia Financeira"}, {"t": "Sobreviver é o que dá aos juros compostos o tempo de fazer mágica.", "a": "Morgan Housel", "c": "A Psicologia Financeira, paráfrase"}, {"t": "Juros compostos são a oitava maravilha do mundo.", "a": "Ditado financeiro", "c": "frequentemente atribuído a Einstein"}, {"t": "Planeje como um pessimista e sonhe como um otimista.", "a": "Morgan Housel", "c": "A Psicologia Financeira, paráfrase"}, {"t": "Os vencedores sabem perder pequeno.", "a": "Ditado de traders", "c": ""}, {"t": "Planeje o trade e opere o plano.", "a": "Ditado de traders", "c": ""}, {"t": "Proteja o capital: sem ele, não há próximo trade.", "a": "Ditado de traders", "c": ""}, {"t": "A tendência é sua amiga.", "a": "Ditado de traders", "c": ""}, {"t": "O mercado não sabe que você está nele.", "a": "Mark Douglas", "c": "Trading in the Zone, paráfrase"}, {"t": "Qualquer coisa pode acontecer no mercado.", "a": "Mark Douglas", "c": "Trading in the Zone"}, {"t": "Pense em probabilidades, não em certezas.", "a": "Mark Douglas", "c": "Trading in the Zone, paráfrase"}, {"t": "O que importa não é se você está certo ou errado, mas quanto ganha quando está certo e quanto perde quando está errado.", "a": "George Soros", "c": "atribuída, via Stanley Druckenmiller"}, {"t": "Sonho grande e sonho pequeno dão o mesmo trabalho.", "a": "Jorge Paulo Lemann", "c": "atribuída"}, {"t": "Gente boa atrai gente boa.", "a": "Jorge Paulo Lemann", "c": "Sonho Grande, paráfrase"}, {"t": "Se você não tem vergonha da primeira versão do seu produto, lançou tarde demais.", "a": "Reid Hoffman", "c": "atribuída"}, {"t": "Seu cliente mais insatisfeito é sua maior fonte de aprendizado.", "a": "Bill Gates", "c": "A Empresa na Velocidade do Pensamento"}, {"t": "Superestimamos o que podemos fazer em um ano e subestimamos o que podemos fazer em dez.", "a": "Bill Gates", "c": "atribuída"}, {"t": "O sucesso é um péssimo professor: faz pessoas inteligentes acharem que não podem perder.", "a": "Bill Gates", "c": "A Estrada do Futuro"}, {"t": "Se você acha que pode ou que não pode, está certo.", "a": "Henry Ford", "c": "atribuída"}, {"t": "Obstáculos são aquelas coisas assustadoras que você vê quando tira os olhos da meta.", "a": "Henry Ford", "c": "atribuída"}, {"t": "Qualidade é fazer certo quando ninguém está olhando.", "a": "Henry Ford", "c": "atribuída"}, {"t": "Para começar, pare de falar e comece a fazer.", "a": "Walt Disney", "c": "atribuída"}, {"t": "Se você pode sonhar, você pode fazer.", "a": "Walt Disney", "c": "atribuída, criada por Tom Fitzgerald para o Epcot"}, {"t": "Seja teimoso na visão, mas flexível nos detalhes.", "a": "Jeff Bezos", "c": "atribuída"}, {"t": "Sua marca é o que as pessoas dizem sobre você quando você não está na sala.", "a": "Jeff Bezos", "c": "atribuída"}, {"t": "Se você dobrar o número de experimentos por ano, vai dobrar sua inventividade.", "a": "Jeff Bezos", "c": "atribuída"}, {"t": "Pergunte-se: aos 80 anos, vou me arrepender de não ter tentado?", "a": "Jeff Bezos", "c": "Estrutura de minimização de arrependimentos"}, {"t": "Quando algo é importante o suficiente, você faz mesmo que as chances não estejam a seu favor.", "a": "Elon Musk", "c": "Entrevista, 2013"}, {"t": "Persistência é muito importante. Não desista a não ser que seja forçado.", "a": "Elon Musk", "c": "atribuída"}, {"t": "Apenas faça.", "a": "Nike", "c": "slogan criado por Dan Wieden, 1988"}, {"t": "Pense diferente.", "a": "Apple", "c": "campanha publicitária, 1997"}, {"t": "Mova-se rápido.", "a": "Mark Zuckerberg", "c": "lema do Facebook, paráfrase"}, {"t": "Feito é melhor que perfeito.", "a": "Lema do Facebook", "c": "pôster na sede da empresa"}, {"t": "Os covardes nunca tentaram, os fracos morreram pelo caminho; só nós seguimos em frente.", "a": "Phil Knight", "c": "A Marca da Vitória, paráfrase"}, {"t": "Não pare.", "a": "Phil Knight", "c": "A Marca da Vitória"}, {"t": "Altas expectativas são a chave para tudo.", "a": "Sam Walton", "c": "atribuída"}, {"t": "Comemore seus sucessos. Encontre humor nos seus fracassos.", "a": "Sam Walton", "c": "Regras para construir um negócio"}, {"t": "Faça uma coisa e faça muito bem.", "a": "Larry Page", "c": "Filosofia do Google, paráfrase"}, {"t": "Quanto mais você aprende, mais você ganha.", "a": "Ditado de empreendedores", "c": ""}, {"t": "A excelência não é um destino; é uma jornada contínua.", "a": "Brian Tracy", "c": "atribuída"}, {"t": "Coma o sapo: faça primeiro a tarefa mais difícil.", "a": "Brian Tracy", "c": "Engula o Sapo, paráfrase"}, {"t": "Se você não priorizar sua vida, alguém fará isso por você.", "a": "Greg McKeown", "c": "Essencialismo"}, {"t": "Menos, porém melhor.", "a": "Greg McKeown", "c": "Essencialismo, citando Dieter Rams"}, {"t": "Se não é um 'sim' claro, então é um 'não' claro.", "a": "Greg McKeown", "c": "Essencialismo"}, {"t": "Você pode fazer qualquer coisa, mas não tudo.", "a": "Greg McKeown", "c": "Essencialismo, citando David Allen"}, {"t": "Proteja o ativo: você.", "a": "Greg McKeown", "c": "Essencialismo, sobre sono e descanso"}, {"t": "O caminho do essencialista é a busca disciplinada por menos.", "a": "Greg McKeown", "c": "Essencialismo"}, {"t": "Você não sobe ao nível das suas metas; você cai ao nível dos seus sistemas.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "Cada ação é um voto no tipo de pessoa que você quer se tornar.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "Hábitos são os juros compostos do autoaperfeiçoamento.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "Nunca falhe duas vezes.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "Torne óbvio, atraente, fácil e satisfatório.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "1% melhor a cada dia: quase 37 vezes melhor em um ano.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "Comece com o fim em mente.", "a": "Stephen Covey", "c": "Os 7 Hábitos"}, {"t": "Primeiro o mais importante.", "a": "Stephen Covey", "c": "Os 7 Hábitos"}, {"t": "O principal é manter o principal como principal.", "a": "Stephen Covey", "c": "Primeiro o Mais Importante"}, {"t": "Procure primeiro compreender, depois ser compreendido.", "a": "Stephen Covey", "c": "Os 7 Hábitos"}, {"t": "Afine o instrumento.", "a": "Stephen Covey", "c": "Os 7 Hábitos, o 7º hábito"}, {"t": "Concentração profunda é o superpoder do século XXI.", "a": "Cal Newport", "c": "Trabalho Focado, paráfrase"}, {"t": "Seja tão bom que não possam ignorar você.", "a": "Steve Martin", "c": "via Cal Newport"}, {"t": "Clareza sobre o que importa gera tranquilidade para dizer não ao resto.", "a": "Cal Newport", "c": "Trabalho Focado, paráfrase"}, {"t": "O obstáculo é o caminho.", "a": "Ryan Holiday", "c": "título do livro, inspirado em Marco Aurélio"}, {"t": "O ego é o inimigo.", "a": "Ryan Holiday", "c": "título do livro"}, {"t": "A quietude é a chave.", "a": "Ryan Holiday", "c": "título do livro"}, {"t": "Disciplina é destino.", "a": "Ryan Holiday", "c": "título do livro"}, {"t": "Disciplina é liberdade.", "a": "Jocko Willink", "c": "Discipline Equals Freedom"}, {"t": "Bom. Recebeu um revés? Bom. Agora tem mais tempo para treinar.", "a": "Jocko Willink", "c": "Good, paráfrase"}, {"t": "Responsabilidade extrema: não há equipes ruins, só líderes ruins.", "a": "Jocko Willink", "c": "Extreme Ownership"}, {"t": "Quando você quer muito uma coisa, todo o universo conspira para que você realize seu desejo.", "a": "Paulo Coelho", "c": "O Alquimista"}, {"t": "É justamente a possibilidade de realizar um sonho que torna a vida interessante.", "a": "Paulo Coelho", "c": "O Alquimista"}, {"t": "O medo de sofrer é pior que o próprio sofrimento.", "a": "Paulo Coelho", "c": "O Alquimista"}, {"t": "Viver é muito perigoso.", "a": "João Guimarães Rosa", "c": "Grande Sertão: Veredas"}, {"t": "O correr da vida embrulha tudo. O que ela quer da gente é coragem.", "a": "João Guimarães Rosa", "c": "Grande Sertão: Veredas"}, {"t": "Mestre não é quem sempre ensina, mas quem de repente aprende.", "a": "João Guimarães Rosa", "c": "Grande Sertão: Veredas"}, {"t": "Ao vencedor, as batatas!", "a": "Machado de Assis", "c": "Quincas Borba"}, {"t": "Liberdade é pouco. O que eu desejo ainda não tem nome.", "a": "Clarice Lispector", "c": "Perto do Coração Selvagem"}, {"t": "A coragem é a primeira das qualidades humanas, porque garante todas as outras.", "a": "Winston Churchill", "c": "atribuída"}, {"t": "O segredo de avançar é começar.", "a": "Ditado popular", "c": "frequentemente atribuído a Mark Twain"}, {"t": "Daqui a vinte anos você estará mais decepcionado pelas coisas que não fez do que pelas que fez.", "a": "H. Jackson Brown Jr.", "c": "P.S. I Love You, frequentemente atribuído a Mark Twain"}, {"t": "Tudo o que temos de decidir é o que fazer com o tempo que nos é dado.", "a": "Gandalf (J.R.R. Tolkien)", "c": "O Senhor dos Anéis"}, {"t": "Nem todos que vagueiam estão perdidos.", "a": "J.R.R. Tolkien", "c": "O Senhor dos Anéis"}, {"t": "Mesmo a menor pessoa pode mudar o curso do futuro.", "a": "Galadriel (J.R.R. Tolkien)", "c": "A Sociedade do Anel, filme"}, {"t": "São as nossas escolhas que revelam o que realmente somos, muito mais do que as nossas habilidades.", "a": "Alvo Dumbledore (J.K. Rowling)", "c": "Harry Potter e a Câmara Secreta"}, {"t": "Não adianta viver sonhando e esquecer de viver.", "a": "Alvo Dumbledore (J.K. Rowling)", "c": "Harry Potter e a Pedra Filosofal"}, {"t": "A felicidade pode ser encontrada mesmo nas horas mais sombrias, se lembrarmos de acender a luz.", "a": "Alvo Dumbledore", "c": "Harry Potter e o Prisioneiro de Azkaban, filme"}, {"t": "Um homem pode ser destruído, mas não derrotado.", "a": "Ernest Hemingway", "c": "O Velho e o Mar"}, {"t": "A melhor forma de descobrir se você pode confiar em alguém é confiar.", "a": "Ernest Hemingway", "c": "Carta, 1955"}, {"t": "O segredo da mudança é focar toda a energia não em lutar contra o velho, mas em construir o novo.", "a": "Dan Millman", "c": "O Caminho do Guerreiro Pacífico, fala de Sócrates"}, {"t": "Todos pensam em mudar o mundo, mas ninguém pensa em mudar a si mesmo.", "a": "Liev Tolstói", "c": "atribuída"}, {"t": "Os dois guerreiros mais poderosos são a paciência e o tempo.", "a": "Liev Tolstói", "c": "Guerra e Paz"}, {"t": "Quanto mais difícil a vitória, maior a felicidade em vencer.", "a": "Pelé", "c": "atribuída"}, {"t": "O sucesso não é acidente. É trabalho duro, perseverança, aprendizado, estudo, sacrifício e, acima de tudo, amor pelo que se faz.", "a": "Pelé", "c": "atribuída"}, {"t": "Tudo é prática.", "a": "Pelé", "c": "atribuída"}, {"t": "A vontade de se preparar tem que ser maior que a vontade de vencer.", "a": "Bernardinho", "c": "Transformando Suor em Ouro"}, {"t": "O talento sem trabalho não leva a lugar nenhum.", "a": "Bernardinho", "c": "Transformando Suor em Ouro, paráfrase"}, {"t": "Eu odiei cada minuto do treino, mas disse: não desista. Sofra agora e viva o resto da vida como campeão.", "a": "Muhammad Ali", "c": "atribuída"}, {"t": "Campeões não são feitos em academias. São feitos de algo que têm dentro: um desejo, um sonho, uma visão.", "a": "Muhammad Ali", "c": "atribuída"}, {"t": "Não conte os dias; faça os dias contarem.", "a": "Muhammad Ali", "c": "atribuída"}, {"t": "Flutue como uma borboleta, ferroe como uma abelha.", "a": "Muhammad Ali", "c": "1964, criada com Drew Bundini Brown"}, {"t": "Mentalidade Mamba: tentar ser a melhor versão de si mesmo, todos os dias.", "a": "Kobe Bryant", "c": "The Mamba Mentality, paráfrase"}, {"t": "Se você tem medo de falhar, provavelmente vai falhar.", "a": "Kobe Bryant", "c": "atribuída"}, {"t": "Descanse no fim, não no meio.", "a": "Kobe Bryant", "c": "atribuída"}, {"t": "O trabalho duro supera o talento quando o talento não trabalha duro.", "a": "Tim Notke", "c": "técnico de basquete, popularizada por Kevin Durant"}, {"t": "Esvazie sua mente. Seja água, meu amigo.", "a": "Bruce Lee", "c": "Entrevista, 1971"}, {"t": "Não tema o homem que praticou 10 mil chutes uma vez; tema o homem que praticou um chute 10 mil vezes.", "a": "Bruce Lee", "c": "atribuída"}, {"t": "Absorva o que é útil, descarte o que não é, acrescente o que é seu.", "a": "Bruce Lee", "c": "O Tao do Jeet Kune Do, paráfrase"}, {"t": "Saber não basta; é preciso aplicar. Querer não basta; é preciso fazer.", "a": "Bruce Lee", "c": "atribuída, ecoando Goethe"}, {"t": "Eu não tenho medo de perder. Tenho medo de não dar tudo.", "a": "Rafael Nadal", "c": "paráfrase de entrevistas"}, {"t": "Aceitar as dificuldades é parte do caminho.", "a": "Rafael Nadal", "c": "Rafa, paráfrase"}, {"t": "Você não pode colocar limite em nada. Quanto mais sonha, mais longe chega.", "a": "Michael Phelps", "c": "atribuída"}, {"t": "Não quero ser o próximo Mark Spitz. Quero ser o primeiro Michael Phelps.", "a": "Michael Phelps", "c": "entrevista"}, {"t": "Eu treinei quatro anos para correr nove segundos.", "a": "Usain Bolt", "c": "atribuída"}, {"t": "Vencer não é tudo, mas querer vencer é.", "a": "Vince Lombardi", "c": "atribuída"}, {"t": "A perfeição não é alcançável, mas, se a perseguirmos, podemos alcançar a excelência.", "a": "Vince Lombardi", "c": "atribuída"}, {"t": "O preço do sucesso é trabalho duro, dedicação e determinação.", "a": "Vince Lombardi", "c": "atribuída"}, {"t": "Você erra 100% dos arremessos que não dá.", "a": "Wayne Gretzky", "c": "1983"}, {"t": "Vou aonde o disco vai estar, não onde ele esteve.", "a": "Wayne Gretzky", "c": "citando o pai, Walter"}, {"t": "O jogo tem altos e baixos, mas você nunca pode perder o foco dos seus objetivos.", "a": "Michael Jordan", "c": "atribuída"}, {"t": "Eu não penso nos recordes. Penso no próximo jogo.", "a": "Tom Brady", "c": "paráfrase de entrevistas"}, {"t": "Qual é meu anel favorito? O próximo.", "a": "Tom Brady", "c": "entrevista, 2014"}, {"t": "Campeões continuam jogando até acertarem.", "a": "Billie Jean King", "c": "atribuída"}, {"t": "Pressão é um privilégio.", "a": "Billie Jean King", "c": "título do livro"}, {"t": "O sucesso é a soma de pequenos esforços repetidos dia após dia.", "a": "Robert Collier", "c": "atribuída"}, {"t": "Se você quer ir rápido, vá sozinho. Se quer ir longe, vá acompanhado.", "a": "Provérbio africano", "c": ""}, {"t": "Cair sete vezes, levantar oito.", "a": "Provérbio japonês", "c": ""}, {"t": "Kaizen: melhoria contínua, um pouco por dia.", "a": "Filosofia japonesa", "c": "Toyota"}, {"t": "Mar calmo nunca fez bom marinheiro.", "a": "Provérbio inglês", "c": ""}, {"t": "O melhor momento para plantar uma árvore foi há 20 anos. O segundo melhor é agora.", "a": "Provérbio chinês", "c": ""}, {"t": "Água mole em pedra dura, tanto bate até que fura.", "a": "Provérbio popular", "c": "Ovídio, A Arte de Amar"}, {"t": "Não é sobre o quanto você bate. É sobre o quanto aguenta apanhar e continuar seguindo em frente.", "a": "Rocky Balboa", "c": "Rocky Balboa, 2006"}, {"t": "Cada passo, cada soco, cada round.", "a": "Rocky Balboa", "c": "Creed, paráfrase"}, {"t": "Faça ou não faça. Tentativa não há.", "a": "Mestre Yoda", "c": "Star Wars: O Império Contra-Ataca"}, {"t": "O medo é o caminho para o lado sombrio.", "a": "Mestre Yoda", "c": "Star Wars: A Ameaça Fantasma"}, {"t": "O maior professor, o fracasso é.", "a": "Mestre Yoda", "c": "Star Wars: Os Últimos Jedi"}, {"t": "Que a Força esteja com você.", "a": "Star Wars", "c": "1977"}, {"t": "Ontem é história, amanhã é um mistério, mas hoje é uma dádiva. Por isso se chama presente.", "a": "Mestre Oogway", "c": "Kung Fu Panda"}, {"t": "Não há acidentes.", "a": "Mestre Oogway", "c": "Kung Fu Panda"}, {"t": "Continue a nadar.", "a": "Dory", "c": "Procurando Nemo"}, {"t": "Hakuna Matata: sem preocupações.", "a": "Timão e Pumba", "c": "O Rei Leão"}, {"t": "O passado pode doer. Mas você pode fugir dele ou aprender com ele.", "a": "Rafiki", "c": "O Rei Leão"}, {"t": "Lembre-se de quem você é.", "a": "Mufasa", "c": "O Rei Leão"}, {"t": "Ao infinito e além!", "a": "Buzz Lightyear", "c": "Toy Story"}, {"t": "Qualquer um pode cozinhar.", "a": "Chef Gusteau", "c": "Ratatouille"}, {"t": "Nem todo mundo pode se tornar um grande artista, mas um grande artista pode vir de qualquer lugar.", "a": "Anton Ego", "c": "Ratatouille"}, {"t": "Com grandes poderes vêm grandes responsabilidades.", "a": "Tio Ben", "c": "Homem-Aranha"}, {"t": "Por que caímos? Para aprender a nos levantar.", "a": "Thomas Wayne / Alfred", "c": "Batman Begins"}, {"t": "Não é o que somos por dentro, mas o que fazemos que nos define.", "a": "Rachel Dawes", "c": "Batman Begins"}, {"t": "Ou você morre herói, ou vive o bastante para se tornar o vilão.", "a": "Harvey Dent", "c": "Batman: O Cavaleiro das Trevas"}, {"t": "A vida é como uma caixa de chocolates: você nunca sabe o que vai encontrar.", "a": "Forrest Gump", "c": "Forrest Gump"}, {"t": "Ocupe-se em viver ou ocupe-se em morrer.", "a": "Andy Dufresne", "c": "Um Sonho de Liberdade"}, {"t": "A esperança é uma coisa boa, talvez a melhor das coisas.", "a": "Andy Dufresne", "c": "Um Sonho de Liberdade"}, {"t": "O que fazemos na vida ecoa na eternidade.", "a": "Maximus", "c": "Gladiador"}, {"t": "Nunca deixe ninguém te dizer que você não pode fazer algo. Nem mesmo eu.", "a": "Chris Gardner", "c": "À Procura da Felicidade"}, {"t": "Se você tem um sonho, tem que protegê-lo.", "a": "Chris Gardner", "c": "À Procura da Felicidade"}, {"t": "Carpe diem. Aproveitem o dia, rapazes. Tornem suas vidas extraordinárias.", "a": "John Keating", "c": "Sociedade dos Poetas Mortos"}, {"t": "Não entre gentilmente nessa boa noite.", "a": "Professor Brand", "c": "Interestelar, citando Dylan Thomas"}, {"t": "Nós vamos encontrar um jeito. Sempre encontramos.", "a": "Cooper", "c": "Interestelar"}, {"t": "Grandes coisas têm pequenos começos.", "a": "David", "c": "Prometheus"}, {"t": "Acredite.", "a": "Ted Lasso", "c": "Ted Lasso"}, {"t": "Seja curioso, não crítico.", "a": "Ted Lasso", "c": "Ted Lasso"}, {"t": "Seja um peixinho dourado: o animal mais feliz do mundo, com memória de dez segundos.", "a": "Ted Lasso", "c": "Ted Lasso"}, {"t": "Vencedores não dão desculpas quando o outro lado joga o jogo.", "a": "Harvey Specter", "c": "Suits"}, {"t": "Quando estiver encurralado contra a parede, derrube a parede.", "a": "Harvey Specter", "c": "Suits"}, {"t": "O inverno está chegando.", "a": "Casa Stark", "c": "Game of Thrones"}, {"t": "Ser ruim em algo é o primeiro passo para ser meio bom em algo.", "a": "Jake, o Cão", "c": "Hora de Aventura"}, {"t": "Às vezes a vida é como um túnel escuro. Mas, se você continuar andando, chegará a um lugar melhor.", "a": "Tio Iroh", "c": "Avatar: A Lenda de Aang"}, {"t": "O orgulho não é o oposto da vergonha, mas sua fonte.", "a": "Tio Iroh", "c": "Avatar: A Lenda de Aang"}, {"t": "Paciência, você deve ter, meu jovem padawan.", "a": "Mestre Yoda", "c": "Star Wars"}, {"t": "Eu sou inevitável.", "a": "Thanos", "c": "Vingadores: Ultimato"}, {"t": "Parte da jornada é o fim.", "a": "Tony Stark", "c": "Vingadores: Ultimato"}, {"t": "Eu poderia fazer isso o dia todo.", "a": "Steve Rogers", "c": "Capitão América: O Primeiro Vingador"}, {"t": "Um sonho não se torna realidade por mágica; leva suor, determinação e trabalho duro.", "a": "Colin Powell", "c": "atribuída"}, {"t": "Wax on, wax off.", "a": "Sr. Miyagi", "c": "Karatê Kid"}, {"t": "O segredo é o equilíbrio. Equilíbrio no karatê, equilíbrio na vida.", "a": "Sr. Miyagi", "c": "Karatê Kid, paráfrase"}, {"t": "Venha comigo se quiser viver.", "a": "O Exterminador", "c": "O Exterminador do Futuro 2"}, {"t": "Eu voltarei.", "a": "O Exterminador", "c": "O Exterminador do Futuro"}, {"t": "Coragem não é ter força para continuar; é continuar quando não se tem força.", "a": "Napoleão Bonaparte", "c": "atribuída"}, {"t": "Sempre há uma escolha.", "a": "Morpheus", "c": "Matrix, paráfrase"}, {"t": "Há uma diferença entre conhecer o caminho e percorrer o caminho.", "a": "Morpheus", "c": "Matrix"}, {"t": "Liberte sua mente.", "a": "Morpheus", "c": "Matrix"}, {"t": "Ninguém pode voltar e começar de novo, mas qualquer um pode começar hoje e fazer um novo fim.", "a": "Carl Bard", "c": "frequentemente atribuída a Chico Xavier"}, {"t": "Tudo o que você precisa já está dentro de você.", "a": "Po", "c": "Kung Fu Panda, sobre o Pergaminho do Dragão"}, {"t": "Não existe ingrediente secreto. É só você.", "a": "Sr. Ping", "c": "Kung Fu Panda"}, {"t": "Se você quer ver o arco-íris, tem que aguentar a chuva.", "a": "Dolly Parton", "c": "atribuída"}, {"t": "Ohana quer dizer família. Família quer dizer nunca abandonar ou esquecer.", "a": "Lilo", "c": "Lilo & Stitch"}, {"t": "Às vezes o caminho certo não é o mais fácil.", "a": "Avó Willow", "c": "Pocahontas"}, {"t": "A flor que desabrocha na adversidade é a mais rara e bela de todas.", "a": "Imperador", "c": "Mulan"}, {"t": "Tudo o que você precisa é de fé, confiança e um pouquinho de pó mágico.", "a": "Peter Pan", "c": "Peter Pan"}, {"t": "O que importa não é a força do cão na luta, mas a força da luta no cão.", "a": "Ditado", "c": "frequentemente atribuído a Mark Twain"}, {"t": "Sou um vencedor, porque nunca desisti.", "a": "Rocky Balboa", "c": "Rocky, paráfrase"}, {"t": "Ninguém vai bater tão forte quanto a vida.", "a": "Rocky Balboa", "c": "Rocky Balboa, 2006"}, {"t": "Às vezes você precisa ir longe para descobrir o que está perto.", "a": "Ditado", "c": "popular"}, {"t": "Organize sua vida em torno do que importa.", "a": "Greg McKeown", "c": "Essencialismo, paráfrase"}, {"t": "Tempo não se acha; tempo se faz.", "a": "Ditado popular", "c": ""}, {"t": "A constância vence o talento.", "a": "Ditado popular", "c": ""}, {"t": "Um dia ou dia um: você decide.", "a": "Ditado popular", "c": "de origem incerta"}, {"t": "Ação gera clareza.", "a": "Ditado de empreendedores", "c": ""}, {"t": "A motivação te faz começar; o hábito te faz continuar.", "a": "Jim Ryun", "c": "atribuída"}, {"t": "O sucesso é ir de fracasso em fracasso sem perder o entusiasmo.", "a": "Ditado", "c": "frequentemente atribuído a Churchill"}, {"t": "Não espere por oportunidades extraordinárias; agarre ocasiões comuns e torne-as grandes.", "a": "Orison Swett Marden", "c": "atribuída"}, {"t": "A excelência é a gradual consequência de sempre se esforçar para fazer melhor.", "a": "Pat Riley", "c": "atribuída"}, {"t": "Faça hoje o que outros não querem e amanhã viverá como outros não podem.", "a": "Jerry Rice", "c": "atribuída"}, {"t": "O descanso faz parte do treino.", "a": "Ditado esportivo", "c": ""}, {"t": "Quem tem paciência terá o que deseja.", "a": "Benjamin Franklin", "c": "Almanaque do Pobre Ricardo"}, {"t": "Um investimento em conhecimento paga os melhores juros.", "a": "Benjamin Franklin", "c": "O Caminho da Riqueza"}, {"t": "Diga-me e eu esqueço. Ensina-me e eu lembro. Envolva-me e eu aprendo.", "a": "Provérbio", "c": "frequentemente atribuído a Franklin"}, {"t": "Bem feito é melhor que bem dito.", "a": "Benjamin Franklin", "c": "Almanaque do Pobre Ricardo"}, {"t": "Pequenas despesas: cuidado com elas; um pequeno vazamento afunda um grande navio.", "a": "Benjamin Franklin", "c": "O Caminho da Riqueza"}, {"t": "A energia e a persistência conquistam todas as coisas.", "a": "Benjamin Franklin", "c": "atribuída"}, {"t": "Se você está no caminho certo e continua andando, em algum momento vai progredir.", "a": "Barack Obama", "c": "atribuída"}, {"t": "A mudança não acontece de cima para baixo; acontece de baixo para cima.", "a": "Barack Obama", "c": "atribuída"}, {"t": "Mantenha o foco no essencial e elimine o resto.", "a": "Greg McKeown", "c": "Essencialismo, paráfrase"}, {"t": "Durma: o sono é a ferramenta de desempenho mais subestimada.", "a": "Greg McKeown", "c": "Essencialismo, paráfrase"}, {"t": "Diga não ao bom para dizer sim ao ótimo.", "a": "Greg McKeown", "c": "Essencialismo, paráfrase"}, {"t": "O sucesso de um dia está nos pequenos hábitos que você repete.", "a": "James Clear", "c": "Hábitos Atômicos, paráfrase"}, {"t": "Ambiente é a mão invisível que molda o comportamento.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "Metas servem para definir a direção; sistemas, para fazer progresso.", "a": "James Clear", "c": "Hábitos Atômicos"}, {"t": "O que pode ser medido pode ser melhorado.", "a": "Ditado de gestão", "c": "atribuído a Peter Drucker"}, {"t": "O trabalho dignifica o homem.", "a": "Max Weber", "c": "ideia associada a A Ética Protestante"}, {"t": "A sorte segue a coragem.", "a": "Virgílio", "c": "Eneida"}, {"t": "A fortuna favorece os audazes.", "a": "Virgílio", "c": "Eneida"}, {"t": "Festina lente: apressa-te devagar.", "a": "Augusto", "c": "via Suetônio"}, {"t": "Vim, vi, venci.", "a": "Júlio César", "c": "47 a.C."}, {"t": "A sorte está lançada.", "a": "Júlio César", "c": "Travessia do Rubicão"}, {"t": "O homem que move montanhas começa carregando pequenas pedras.", "a": "Provérbio chinês", "c": ""}, {"t": "A disciplina é a mãe do êxito.", "a": "Ésquilo", "c": "atribuída"}, {"t": "Nada em excesso.", "a": "Inscrição do Templo de Delfos", "c": ""}, {"t": "Ninguém se banha duas vezes no mesmo rio.", "a": "Heráclito", "c": "Fragmentos"}, {"t": "A única constante é a mudança.", "a": "Heráclito", "c": "paráfrase"}, {"t": "Riqueza é a capacidade de viver plenamente a vida.", "a": "Henry David Thoreau", "c": "atribuída"}, {"t": "Fui para a floresta porque queria viver deliberadamente.", "a": "Henry David Thoreau", "c": "Walden"}, {"t": "O que está atrás de nós e o que está à nossa frente são pequenos perto do que está dentro de nós.", "a": "Henry S. Haskins", "c": "Meditations in Wall Street, frequentemente atribuída a Emerson"}, {"t": "Faça a coisa que você teme, e a morte do medo é certa.", "a": "Ralph Waldo Emerson", "c": "atribuída"}, {"t": "O homem é aquilo que ele pensa o dia inteiro.", "a": "Ralph Waldo Emerson", "c": "atribuída"}, {"t": "Comece onde você está. Use o que você tem. Faça o que você pode.", "a": "Arthur Ashe", "c": "atribuída"}, {"t": "Um campeão é alguém que se levanta quando não consegue.", "a": "Jack Dempsey", "c": "atribuída"}, {"t": "Na adversidade, uns desistem; outros batem recordes.", "a": "Ayrton Senna", "c": "atribuída"}, {"t": "Você nunca sabe a força que tem até que ser forte seja a única opção.", "a": "Bob Marley", "c": "atribuída"}, {"t": "Amanhã é sempre o dia mais ocupado da semana.", "a": "Provérbio espanhol", "c": ""}, {"t": "Quem quer faz; quem não quer manda.", "a": "Provérbio popular", "c": ""}, {"t": "Devagar se vai ao longe.", "a": "Provérbio popular", "c": ""}, {"t": "De grão em grão, a galinha enche o papo.", "a": "Provérbio popular", "c": ""}, {"t": "Mais vale um pássaro na mão do que dois voando.", "a": "Provérbio popular", "c": ""}, {"t": "O apressado come cru.", "a": "Provérbio popular", "c": ""}, {"t": "Quem não arrisca não petisca.", "a": "Provérbio popular", "c": ""}, {"t": "Deus ajuda quem cedo madruga.", "a": "Provérbio popular", "c": ""}, {"t": "Não deixe para amanhã o que você pode fazer hoje.", "a": "Provérbio popular", "c": "também atribuído a Franklin"}, {"t": "Uma andorinha só não faz verão.", "a": "Provérbio popular", "c": "Aristóteles, Ética a Nicômaco"}, {"t": "O hábito faz o monge.", "a": "Provérbio popular", "c": ""}, {"t": "Pense como um vencedor, treine como um campeão.", "a": "Ditado esportivo", "c": ""}, {"t": "Vencer a si mesmo é a maior das vitórias.", "a": "Platão", "c": "atribuída"}, {"t": "A coragem é saber o que não temer.", "a": "Platão", "c": "atribuída"}, {"t": "O princípio é a parte mais importante do trabalho.", "a": "Platão", "c": "A República"}, {"t": "Minha vida foi cheia de terríveis desgraças, a maioria das quais nunca aconteceu.", "a": "Michel de Montaigne", "c": "atribuída"}, {"t": "A verdadeira generosidade para com o futuro consiste em dar tudo ao presente.", "a": "Albert Camus", "c": "O Homem Revoltado"}, {"t": "Escolha um trabalho que você ama e não terá que trabalhar um dia sequer.", "a": "Provérbio", "c": "frequentemente atribuído a Confúcio"}, {"t": "Exija muito de si e espere pouco dos outros.", "a": "Confúcio", "c": "Analectos, paráfrase"}, {"t": "Nossa maior glória não está em nunca cair, mas em levantar cada vez que caímos.", "a": "Oliver Goldsmith", "c": "frequentemente atribuída a Confúcio"}, {"t": "O sábio é aquele que conhece os limites da própria ignorância.", "a": "Sócrates", "c": "paráfrase da Apologia"}, {"t": "Só sei que nada sei.", "a": "Sócrates", "c": "paráfrase da Apologia"}, {"t": "A arte da guerra: a vitória é decidida antes da batalha.", "a": "Sun Tzu", "c": "A Arte da Guerra, paráfrase"}, {"t": "Conheça o inimigo e a si mesmo, e não temerá o resultado de cem batalhas.", "a": "Sun Tzu", "c": "A Arte da Guerra"}, {"t": "No meio do caos, há também oportunidade.", "a": "Sun Tzu", "c": "A Arte da Guerra"}, {"t": "Oportunidades se multiplicam à medida que são agarradas.", "a": "Sun Tzu", "c": "A Arte da Guerra"}, {"t": "Se o seu plano é para um ano, plante arroz; para dez, plante árvores; para cem, eduque pessoas.", "a": "Provérbio chinês", "c": "atribuído a Guan Zhong"}, {"t": "Você não pode controlar o vento, mas pode ajustar as velas.", "a": "Provérbio", "c": "de origem incerta"}];
+const DN = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const DS = ["dom","seg","ter","qua","qui","sex","sáb"];
+const MN = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const CATS = {mercado:{nome:"Trabalho / Mercado"},estudo:{nome:"Estudo / Leitura"},saude:{nome:"Saúde / Movimento"},conteudo:{nome:"Conteúdo"},casa:{nome:"Casa"},revisao:{nome:"Revisões"},pessoal:{nome:"Pessoal / Descanso"}};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const pad = n => String(n).padStart(2,"0");
+const key = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const monday = d => addDays(d, -((d.getDay()+6)%7));
+const today0 = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+const toMin = h => { const [a,b] = h.split(":").map(Number); return a*60+b; };
+const toHM = m => { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m/60)) + ":" + pad(m%60); };
+const uid = () => "b" + Math.random().toString(36).slice(2,9);
+
+const CAP = window.Capacitor || null;
+const PL = (CAP && CAP.Plugins) || {};
+const isNative = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const LN = isNative ? PL.LocalNotifications : null;
+const PR = isNative ? PL.Preferences : null;
+const FS = isNative ? PL.Filesystem : null;
+const SH = isNative ? PL.Share : null;
+
+let S = null;
+let view = "hoje", sub = "rotina", dDay = today0(), wMon = monday(today0()), mRef = new Date(today0().getFullYear(), today0().getMonth(), 1), rMon = monday(today0()), eDay = 1;
+
+/* ---------- armazenamento local ---------- */
+const KEY = "kairoz-v1";
+let saveT = null;
+function persist(now){
+  clearTimeout(saveT);
+  const run = () => {
+    const txt = JSON.stringify(S);
+    try { localStorage.setItem(KEY, txt); } catch(e) {}
+    if (PR) PR.set({ key: KEY, value: txt }).catch(()=>{});
+  };
+  if (now) run(); else saveT = setTimeout(run, 300);
+}
+async function load(){
+  let txt = null;
+  if (PR) { try { const r = await PR.get({ key: KEY }); txt = r && r.value; } catch(e) {} }
+  if (!txt) { try { txt = localStorage.getItem(KEY); } catch(e) {} }
+  if (txt) { try { S = JSON.parse(txt); } catch(e) { S = null; } }
+}
+function blank(){ return { config: null, months: {}, logs: { semanas: {} }, meta: { lastBackup: null } }; }
+
+/* ---------- modelos de rotina ---------- */
+function B(ini, fim, titulo, cat, flags){
+  const b = { id: uid(), ini, fim, titulo, cat };
+  for (const f of (flags||"").split(",").filter(Boolean)) {
+    if (f === "n") b.notif = true;
+    else if (f === "l") b.livre = true;
+    else if (f === "o") b.opcional = true;
+    else if (f.startsWith("m:")) b.meta = f.slice(2);
+  }
+  return b;
+}
+function fromSpec(spec){
+  // spec: {dias: {"1-5": [...]} } onde cada item é [ini,fim,titulo,cat,flags,diasOpcionais]
+  const semana = [[],[],[],[],[],[],[]];
+  for (const [range, items] of Object.entries(spec)) {
+    const days = range.split(",").flatMap(r => { const [a,b] = r.split("-").map(Number); const out=[]; for (let i=a;i<=(b??a);i++) out.push(i%7); return out; });
+    for (const d of days) for (const it of items) {
+      if (it[5] && !it[5].includes(d)) continue;
+      semana[d].push(B(it[0], it[1], it[2], it[3], it[4]));
+    }
+  }
+  semana.forEach(l => l.sort((a,b)=>a.ini.localeCompare(b.ini)));
+  return semana;
+}
+const MANHA = (h) => {
+  const a = toMin(h);
+  return [[h,toHM(a+15),"Café e hidratação","pessoal"],[toHM(a+15),toHM(a+35),"Alongamento + meditação","saude"],[toHM(a+35),toHM(a+75),"Leitura","estudo"]];
+};
+const MODELOS = [
+  { id:"trader", nome:"Trader", desc:"Pré-mercado, pregão, estudo de replay e revisões semanais.",
+    metas:[{nome:"Treino",alvo:3},{nome:"Estudo",alvo:5},{nome:"Revisões",alvo:2}],
+    spec:{
+      "1-5":[...MANHA("05:30"),["06:45","08:30","Banho, café da manhã e folga","pessoal","l"],["08:45","10:00","Pré-mercado: marcações e notícias","mercado","n"],["10:00","13:00","Pregão","mercado","m:Trabalho"],["13:00","14:00","Almoço","pessoal"],["14:00","15:00","Estudo: replay e curso","estudo","m:Estudo,n"],["15:00","15:30","Diário de operações","revisao"],["17:30","18:30","Treino","saude","m:Treino,n",[1,3,5]],["19:00","19:45","Jantar","pessoal"],["20:30","21:00","Preparar gráficos do dia seguinte","mercado"],["21:30","22:15","Desligar telas","pessoal"],["22:15","22:15","Dormir","pessoal"]],
+      "6":[...MANHA("06:30"),["09:00","10:30","Revisão semanal das operações","revisao","m:Revisões,n"],["10:30","22:00","Livre","pessoal","l"]],
+      "0":[...MANHA("06:30"),["09:00","10:00","Revisão financeira e planejamento","revisao","m:Revisões,n"],["10:00","19:30","Livre","pessoal","l"],["20:00","20:30","Preparar a semana","mercado"],["22:15","22:15","Dormir","pessoal"]]
+    }},
+  { id:"comercial", nome:"Horário comercial (9h–18h)", desc:"Trabalho fixo, treino de manhã e estudo à noite duas vezes por semana.",
+    metas:[{nome:"Treino",alvo:3},{nome:"Estudo",alvo:2},{nome:"Planejamento",alvo:1}],
+    spec:{
+      "1-5":[["06:30","06:45","Café e hidratação","pessoal"],["06:45","07:30","Treino","saude","m:Treino,n",[1,3,5]],["06:45","07:05","Alongamento","saude","",[2,4]],["07:30","08:30","Banho e café da manhã","pessoal"],["09:00","12:00","Trabalho","mercado","n"],["12:00","13:00","Almoço","pessoal"],["13:00","18:00","Trabalho","mercado"],["19:00","19:45","Jantar","pessoal"],["20:00","21:00","Estudo","estudo","m:Estudo,n",[2,4]],["20:00","21:30","Tempo livre","pessoal","l",[1,3,5]],["22:00","22:45","Leitura e desligar telas","estudo"],["23:00","23:00","Dormir","pessoal"]],
+      "6":[["08:00","08:30","Café da manhã","pessoal"],["09:00","10:00","Atividade física ao ar livre","saude","o"],["10:00","22:00","Livre","pessoal","l"]],
+      "0":[["08:00","08:30","Café da manhã","pessoal"],["08:30","18:00","Livre","pessoal","l"],["18:00","18:30","Planejamento da semana","revisao","m:Planejamento,n"],["23:00","23:00","Dormir","pessoal"]]
+    }},
+  { id:"estudante", nome:"Estudante", desc:"Aulas de manhã, estudo à tarde e treino três vezes por semana.",
+    metas:[{nome:"Estudo",alvo:5},{nome:"Treino",alvo:3},{nome:"Revisão",alvo:1}],
+    spec:{
+      "1-5":[["06:30","07:00","Café da manhã","pessoal"],["07:00","12:00","Aulas","estudo","n"],["12:00","13:00","Almoço","pessoal"],["13:00","14:00","Descanso","pessoal","l"],["14:00","16:30","Estudo e exercícios","estudo","m:Estudo,n"],["17:00","18:00","Treino","saude","m:Treino,n",[2,4]],["19:00","19:45","Jantar","pessoal"],["20:00","21:30","Tempo livre","pessoal","l"],["21:45","22:30","Leitura","estudo"],["22:30","22:30","Dormir","pessoal"]],
+      "6":[["08:00","08:30","Café da manhã","pessoal"],["09:00","10:00","Treino","saude","m:Treino,n"],["10:30","12:00","Revisão da semana","revisao","m:Revisão"],["12:00","22:00","Livre","pessoal","l"]],
+      "0":[["08:30","09:00","Café da manhã","pessoal"],["09:00","20:00","Livre","pessoal","l"],["20:00","20:30","Organizar a semana","revisao"],["22:30","22:30","Dormir","pessoal"]]
+    }},
+  { id:"homeoffice", nome:"Home office equilibrado", desc:"Blocos de foco, pausas, treino no almoço e noites livres.",
+    metas:[{nome:"Foco profundo",alvo:10},{nome:"Treino",alvo:3},{nome:"Planejamento",alvo:1}],
+    spec:{
+      "1-5":[...MANHA("06:30"),["07:45","08:45","Banho e café da manhã","pessoal"],["09:00","11:00","Foco profundo","mercado","m:Foco profundo,n"],["11:00","12:00","Reuniões e e-mails","mercado"],["12:00","13:00","Treino","saude","m:Treino,n",[1,3,5]],["12:00","13:00","Caminhada","saude","",[2,4]],["13:00","14:00","Almoço","pessoal"],["14:00","16:00","Foco profundo","mercado","m:Foco profundo,n"],["16:00","17:30","Tarefas e fechamento do dia","mercado"],["17:30","22:00","Livre","pessoal","l"],["22:00","22:45","Desligar telas","pessoal"],["22:45","22:45","Dormir","pessoal"]],
+      "6":[["08:00","08:30","Café da manhã","pessoal"],["08:30","22:00","Livre","pessoal","l"]],
+      "0":[["08:00","08:30","Café da manhã","pessoal"],["08:30","18:00","Livre","pessoal","l"],["18:00","18:30","Planejamento da semana","revisao","m:Planejamento,n"],["22:45","22:45","Dormir","pessoal"]]
+    }}
+];
+function newConfig(semana, metas, extras){
+  return { semana, extras: extras || [], metas, limiar: 80, inicio: key(today0()), notif: { on: true, min: 10 }, usuario: "" };
+}
+function fromWizard(w){
+  const semana = [[],[],[],[],[],[],[]];
+  const metas = [];
+  const acorda = toMin(w.acorda), dorme = toMin(w.dorme);
+  for (let d = 0; d < 7; d++) {
+    const L = semana[d]; let t = acorda;
+    L.push(B(toHM(t), toHM(t+15), "Café e hidratação", "pessoal")); t += 15;
+    if (w.med) { L.push(B(toHM(t), toHM(t+20), "Alongamento + meditação", "saude")); t += 20; }
+    if (w.leit) { L.push(B(toHM(t), toHM(t+30), "Leitura", "estudo")); t += 30; }
+    const trab = w.trabD.includes(d);
+    if (trab) {
+      const i = toMin(w.trabI), f = toMin(w.trabF);
+      if (i < 720 && f > 780) {
+        L.push(B(w.trabI, "12:00", "Trabalho", "mercado", "n"));
+        L.push(B("12:00", "13:00", "Almoço", "pessoal"));
+        L.push(B("13:00", w.trabF, "Trabalho", "mercado"));
+      } else {
+        L.push(B(w.trabI, w.trabF, "Trabalho", "mercado", "n"));
+        if (!(i <= 720 && f >= 780)) L.push(B("12:00", "13:00", "Almoço", "pessoal"));
+      }
+    } else {
+      L.push(B("12:00", "13:00", "Almoço", "pessoal"));
+      L.push(B("14:00", "18:00", "Livre", "pessoal", "l"));
+    }
+    if (w.treD.includes(d)) L.push(B(w.treH, toHM(toMin(w.treH)+w.treM), "Treino", "saude", "m:Treino,n"));
+    if (w.estD.includes(d)) L.push(B(w.estH, toHM(toMin(w.estH)+w.estM), "Estudo", "estudo", "m:Estudo,n"));
+    L.push(B("19:30", "20:15", "Jantar", "pessoal"));
+    if (w.plan && d === 0) L.push(B("18:00", "18:30", "Planejamento da semana", "revisao", "m:Planejamento,n"));
+    L.push(B(toHM(dorme-45), toHM(dorme), "Desligar telas", "pessoal"));
+    L.push(B(w.dorme, w.dorme, "Dormir", "pessoal"));
+    L.sort((a,b)=>a.ini.localeCompare(b.ini));
+  }
+  if (w.treD.length) metas.push({ nome: "Treino", alvo: w.treD.length });
+  if (w.estD.length) metas.push({ nome: "Estudo", alvo: w.estD.length });
+  if (w.plan) metas.push({ nome: "Planejamento", alvo: 1 });
+  return newConfig(semana, metas);
+}
+
+/* ---------- regras da rotina ---------- */
+function itemsFor(d){
+  const c = S.config, wd = d.getDay();
+  let list = clone(c.semana[wd] || []);
+  for (const x of (c.extras || [])) {
+    if (x.dia !== wd) continue;
+    if (x.quinzenal) { const diff = Math.round((d - parse(x.quinzenal)) / 86400000); if (diff < 0 || (diff / 7) % 2 !== 0) continue; }
+    if (x.substitui) list = list.filter(b => b.titulo !== x.substitui);
+    list.push(clone(x));
+  }
+  return list.sort((a,b) => a.ini.localeCompare(b.ini));
+}
+const counts = b => !b.livre && !b.opcional;
+function doneSet(d){ const k = key(d); const m = S.months[k.slice(0,7)]; return new Set((m && m.c && m.c[k]) || []); }
+function dayStats(d){
+  const items = itemsFor(d), done = doneSet(d), c = items.filter(counts);
+  const n = c.filter(b => done.has(b.id)).length;
+  return { total: c.length, done: n, pct: c.length ? n / c.length : 0, any: done.size > 0, items, set: done };
+}
+function rangeStats(start, days){
+  let t = 0, n = 0; const metas = {}; const lim = today0(), ini = S.config.inicio || "2000-01-01";
+  for (const g of S.config.metas) metas[g.nome] = 0;
+  for (let i = 0; i < days; i++) {
+    const d = addDays(start, i), s = dayStats(d);
+    if (d <= lim && key(d) >= ini) { t += s.total; n += s.done; }
+    for (const b of s.items) if (b.meta && s.set.has(b.id) && b.meta in metas) metas[b.meta]++;
+  }
+  return { total: t, done: n, pct: t ? n / t : 0, metas };
+}
+function streak(){
+  const lim = (S.config.limiar || 80) / 100; let d = today0(), n = 0;
+  if (dayStats(d).pct < lim) d = addDays(d, -1);
+  for (let i = 0; i < 1000; i++) { if (key(d) >= (S.config.inicio||"") && dayStats(d).pct >= lim) { n++; d = addDays(d, -1); } else break; }
+  return n;
+}
+function toggle(d, id){
+  const k = key(d), mk = k.slice(0,7);
+  S.months[mk] = S.months[mk] || { c: {} };
+  const arr = new Set(S.months[mk].c[k] || []);
+  arr.has(id) ? arr.delete(id) : arr.add(id);
+  S.months[mk].c[k] = [...arr];
+  persist(); render();
+}
+
+/* ---------- notificações ---------- */
+let schedT = null;
+function reschedule(){ clearTimeout(schedT); schedT = setTimeout(doSchedule, 800); }
+async function doSchedule(){
+  if (!LN || !S || !S.config) return;
+  try {
+    const pend = await LN.getPending();
+    if (pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    const N = S.config.notif || { on: true, min: 10 };
+    if (!N.on) { setNStatus(); return; }
+    const perm = await LN.checkPermissions();
+    if (perm.display !== "granted") { const r = await LN.requestPermissions(); if (r.display !== "granted") { setNStatus("Permissão de notificação negada. Libere nas configurações do Android."); return; } }
+    const list = []; let id = 1000;
+    const body = b => b.ini === b.fim ? `Às ${b.ini}` : `${b.ini} às ${b.fim}`;
+    const title = b => (N.min ? `Em ${N.min} min: ` : "Agora: ") + b.titulo;
+    S.config.semana.forEach((day, wd) => day.forEach(b => {
+      if (!b.notif) return;
+      let m = toMin(b.ini) - N.min, d = wd;
+      if (m < 0) { m += 1440; d = (d + 6) % 7; }
+      list.push({ id: id++, title: title(b), body: body(b), channelId: "rotina", schedule: { on: { weekday: d + 1, hour: Math.floor(m/60), minute: m % 60 }, allowWhileIdle: true } });
+    }));
+    const t0 = today0();
+    for (const x of (S.config.extras || [])) {
+      if (!x.notif) continue;
+      for (let i = 0, found = 0; i < 400 && found < 26; i++) {
+        const d = addDays(t0, i);
+        if (d.getDay() !== x.dia) continue;
+        if (x.quinzenal) { const diff = Math.round((d - parse(x.quinzenal)) / 86400000); if (diff < 0 || (diff/7) % 2 !== 0) continue; }
+        const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(x.ini) - N.min);
+        if (at > new Date()) { list.push({ id: id++, title: title(x), body: body(x), channelId: "rotina", schedule: { at, allowWhileIdle: true } }); found++; }
+      }
+    }
+    if (list.length) await LN.schedule({ notifications: list });
+    setNStatus(`${list.length} avisos programados.`);
+  } catch (e) { setNStatus("Não foi possível programar os avisos: " + (e && e.message || e)); }
+}
+function setNStatus(t){ const el = $("#n-status"); if (el) el.textContent = t || (S.config.notif.on ? "" : "Notificações desligadas."); }
+async function initNotif(){
+  if (!LN) return;
+  try { await LN.createChannel({ id: "rotina", name: "Rotina", description: "Avisos das atividades", importance: 5, visibility: 1, vibration: true }); } catch(e) {}
+  doSchedule();
+}
+
+/* ---------- backup ---------- */
+function backupData(){ return { app: "kairoz", versao: 1, criado: new Date().toISOString(), dados: S }; }
+async function exportBackup(){
+  const txt = JSON.stringify(backupData(), null, 1);
+  const nome = `kairoz-backup-${key(today0())}.json`;
+  try {
+    if (FS && SH) {
+      const r = await FS.writeFile({ path: nome, data: txt, directory: "CACHE", encoding: "utf8" });
+      await SH.share({ title: "Backup do Kairoz", text: "Backup do Kairoz", files: [r.uri], dialogTitle: "Salvar backup em…" });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    S.meta.lastBackup = new Date().toISOString(); persist(true); render(); toast("Backup pronto");
+  } catch (e) { if (!String(e && e.message || e).toLowerCase().includes("cancel")) toast("Não foi possível exportar"); }
+}
+function readBackupFile(file){
+  return new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const o = JSON.parse(r.result);
+        const d = o && o.app === "kairoz" ? o.dados : null;
+        if (!d || !d.config || !Array.isArray(d.config.semana) || d.config.semana.length !== 7) throw new Error("arquivo inválido");
+        d.months = d.months || {}; d.logs = d.logs || { semanas: {} }; d.logs.semanas = d.logs.semanas || {}; d.meta = d.meta || {};
+        d.config.notif = d.config.notif || { on: true, min: 10 };
+        ok(d);
+      } catch (e) { fail(e); }
+    };
+    r.onerror = () => fail(r.error);
+    r.readAsText(file);
+  });
+}
+
+/* ---------- frase do dia ---------- */
+function showQuote(){
+  const t = today0(), y = t.getFullYear(), doy = Math.round((t - new Date(y,0,1)) / 86400000);
+  const idx = QUOTES.map((_, i) => i); let s = y * 9301 + 49297;
+  for (let i = idx.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const q = QUOTES[idx[doy % idx.length]];
+  $("#quote p").textContent = "“" + q.t + "”";
+  $("#quote span").textContent = "— " + q.a + (q.c ? " · " + q.c : "");
+}
+
+/* ---------- componentes ---------- */
+const pc = x => Math.round(x * 100) + "%";
+function bar(label, n, alvo){
+  const p = Math.min(1, alvo ? n / alvo : 0);
+  return `<div class="goal"><div class="row"><span>${esc(label)}</span><span>${n}/${alvo} · ${pc(alvo ? n/alvo : 0)}</span></div><div class="bar"><i style="width:${p*100}%"></i></div></div>`;
+}
+function goalsHTML(st, mult){ return S.config.metas.map(g => bar(g.nome, st.metas[g.nome] || 0, Math.round(g.alvo * mult))).join("") || '<p class="mut">Nenhuma meta definida.</p>'; }
+function ring(p, big, small){
+  const r = 46, C = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+  <circle cx="55" cy="55" r="${r}" fill="none" style="stroke:var(--ring);filter:var(--rf)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 55 55)"/></svg>
+  <div><div class="big">${big}</div><div class="mut">${small}</div></div>`;
+}
+const heat = (p, any) => !any && p === 0 ? "var(--card)" : p >= .8 ? "var(--h3)" : p >= .5 ? "var(--h2)" : "var(--h1)";
+const monthDays = ref => new Date(ref.getFullYear(), ref.getMonth()+1, 0).getDate();
+
+/* ---------- telas ---------- */
+function renderHoje(){
+  const t = today0(), isToday = key(dDay) === key(t);
+  $("#dtitle").textContent = isToday ? "Hoje" : DN[dDay.getDay()];
+  $("#dsub").textContent = DN[dDay.getDay()] + ", " + dDay.getDate() + " de " + MN[dDay.getMonth()];
+  $("#dtoday").hidden = isToday;
+  const s = dayStats(dDay), now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  $("#dlist").innerHTML = s.items.map((b, idx) => {
+    const done = s.set.has(b.id);
+    const isNow = isToday && b.ini <= hm && hm < (b.fim > b.ini ? b.fim : b.ini);
+    const hora = b.ini === b.fim ? esc(b.ini) : esc(b.ini) + `<small>até ${esc(b.fim)}</small>`;
+    const subt = [b.meta ? "meta: " + b.meta : "", b.livre ? "tempo livre" : "", b.opcional ? "opcional" : "", b.notif && S.config.notif.on ? "🔔" : ""].filter(Boolean).join(" · ");
+    return `<button class="item${idx%2?" b":""}${done?" done":""}${isNow?" now":""}${b.livre?" free":""}" data-id="${esc(b.id)}" aria-pressed="${done}">
+      <span class="t">${hora}</span><span class="n">${esc(b.titulo)}${subt?`<em>${esc(subt)}</em>`:""}</span><span class="chk"></span></button>`;
+  }).join("") || '<p class="mut">Nada programado.</p>';
+  $("#dring").innerHTML = ring(s.pct, pc(s.pct), `${s.done}/${s.total} atividades`);
+  $("#dgoals").innerHTML = goalsHTML(rangeStats(monday(dDay), 7), 1);
+  const st = streak();
+  $("#streak").textContent = st + (st === 1 ? " dia" : " dias");
+  $("#streaktxt").textContent = `dias seguidos com ${S.config.limiar || 80}% ou mais da rotina cumprida`;
+  const lb = S.meta.lastBackup ? new Date(S.meta.lastBackup) : null;
+  const started = parse(S.config.inicio || key(t));
+  $("#bkbanner").hidden = !((lb ? (Date.now() - lb) : (t - started)) > 7 * 86400000);
+}
+function renderSemana(){
+  const end = addDays(wMon, 6), t = key(today0());
+  $("#wsub").textContent = `${wMon.getDate()}/${pad(wMon.getMonth()+1)} a ${end.getDate()}/${pad(end.getMonth()+1)}`;
+  const w = rangeStats(wMon, 7);
+  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,g.alvo),0), metaT = S.config.metas.reduce((a,g)=>a+g.alvo,0);
+  $("#wkpis").innerHTML = `<div class="kpi"><b>${pc(w.pct)}</b><span>da rotina cumprida (até hoje)</span></div>
+    <div class="kpi"><b>${w.done}/${w.total}</b><span>atividades feitas</span></div>
+    <div class="kpi"><b>${metaN}/${metaT}</b><span>metas semanais</span></div>`;
+  let html = "";
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(wMon, i), s = dayStats(d);
+    html += `<button class="wd${key(d)===t?" today":""}" data-day="${key(d)}"><div><h3>${DN[d.getDay()]} ${d.getDate()}</h3><div class="pc">${key(d)<(S.config.inicio||"")?"—":pc(s.pct)}</div><div class="mut">${s.done}/${s.total}</div></div>
+      <ul>${s.items.filter(b=>!b.livre).map((b,j)=>`<li class="${j%2?"b ":""}${s.set.has(b.id)?"d":""}">${esc(b.ini)} ${esc(b.titulo)}</li>`).join("")}</ul></button>`;
+  }
+  $("#wgrid").innerHTML = html;
+}
+function renderMes(){
+  const y = mRef.getFullYear(), m = mRef.getMonth(), nd = monthDays(mRef), t = key(today0());
+  $("#mtitle").textContent = MN[m] + " " + y; $("#mtitle").style.textTransform = "capitalize";
+  const st = rangeStats(mRef, nd); let best = 0, elig = 0;
+  for (let i = 0; i < nd; i++) { const d = addDays(mRef,i); if (d <= today0() && key(d) >= (S.config.inicio||"")) { elig++; if (dayStats(d).pct >= (S.config.limiar||80)/100) best++; } }
+  $("#mkpis").innerHTML = `<div class="kpi"><b>${pc(st.pct)}</b><span>da rotina no mês (até hoje)</span></div>
+    <div class="kpi"><b>${st.done}/${st.total}</b><span>atividades feitas</span></div>
+    <div class="kpi"><b>${best}/${elig}</b><span>dias acima de ${S.config.limiar||80}%</span></div>`;
+  let html = ["seg","ter","qua","qui","sex","sáb","dom"].map(x=>`<div class="h">${x}</div>`).join("");
+  for (let i = 0; i < (mRef.getDay() + 6) % 7; i++) html += `<div class="cell empty"></div>`;
+  for (let i = 0; i < nd; i++) {
+    const d = addDays(mRef, i), s = dayStats(d);
+    html += `<button class="cell${key(d)===t?" today":""}" data-day="${key(d)}" style="background:${heat(s.pct,s.any)};color:${s.any?"var(--htx)":"inherit"}"><b>${d.getDate()}</b><span>${s.any?pc(s.pct)+"<br>"+s.done+"/"+s.total:""}</span></button>`;
+  }
+  $("#mcal").innerHTML = html;
+  $("#mgoals").innerHTML = goalsHTML(st, nd / 7);
+}
+function renderMetas(){
+  $("#ggoalsW").innerHTML = goalsHTML(rangeStats(monday(today0()), 7), 1);
+  const nd = monthDays(today0()), m1 = new Date(today0().getFullYear(), today0().getMonth(), 1);
+  $("#ggoalsM").innerHTML = goalsHTML(rangeStats(m1, nd), nd / 7);
+  $("#gedit").innerHTML = S.config.metas.map((g,i)=>`<div class="flex" style="margin:6px 0"><input value="${esc(g.nome)}" data-gn="${i}" aria-label="Nome da meta" style="flex:1;min-width:150px"><input type="number" min="1" value="${g.alvo}" data-ga="${i}" aria-label="Alvo semanal" style="width:80px"><span class="mut">por semana</span><button class="iconbtn" data-gd="${i}" aria-label="Remover meta">✕</button></div>`).join("");
+  $("#limiar").value = S.config.limiar || 80;
+}
+const fmtR = v => (v<0?"-":"") + "R$ " + Math.abs(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function lineChart(svg, pts, fmt){
+  const W = svg.clientWidth || 300, H = svg.clientHeight || 200, pL = 54, pR = 12, pT = 12, pB = 26;
+  if (!pts.length) { svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">Sem registros ainda</text>`; return; }
+  const ys = pts.map(p=>p.y); let mn = Math.min(...ys), mx = Math.max(...ys); if (mn === mx) { mn -= 1; mx += 1; }
+  const X = i => pL + (pts.length===1 ? (W-pL-pR)/2 : i*(W-pL-pR)/(pts.length-1)), Y = v => pT + (mx-v)*(H-pT-pB)/(mx-mn);
+  const step = Math.max(1, Math.ceil(pts.length / (W < 520 ? 3 : 6)));
+  svg.innerHTML = `<g fill="currentColor" font-size="11" opacity=".6"><text x="4" y="${Y(mx)+4}">${esc(fmt(mx))}</text><text x="4" y="${Y(mn)+4}">${esc(fmt(mn))}</text></g>
+   <line x1="${pL}" x2="${W-pR}" y1="${Y(mn)}" y2="${Y(mn)}" stroke="var(--line)"/>
+   <path d="${pts.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(p.y).toFixed(1)).join("")}" fill="none" style="stroke:var(--ring)" stroke-width="2.5"/>
+   ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="3.5" style="fill:var(--ring)"/>`).join("")}
+   <g fill="currentColor" font-size="11" opacity=".6">${pts.map((p,i)=>i%step===0||i===pts.length-1?`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(p.l)}</text>`:"").join("")}</g>`;
+}
+function renderRegistros(){
+  const k = key(rMon), r = S.logs.semanas[k] || {};
+  $("#rweek").textContent = `${rMon.getDate()}/${pad(rMon.getMonth()+1)}/${rMon.getFullYear()}`;
+  $("#rpeso").value = r.peso ?? ""; $("#rres").value = r.res ?? ""; $("#rops").value = r.ops ?? ""; $("#racc").value = r.acc ?? "";
+  const rows = Object.keys(S.logs.semanas).sort().map(x => ({ k: x, ...S.logs.semanas[x] }));
+  const ops = rows.reduce((a,r)=>a+(+r.ops||0),0), acc = rows.reduce((a,r)=>a+(+r.acc||0),0), tot = rows.reduce((a,r)=>a+(+r.res||0),0);
+  const has = v => v !== undefined && v !== null && v !== "";
+  const pesos = rows.filter(r=>has(r.peso)), dp = pesos.length > 1 ? (pesos[pesos.length-1].peso - pesos[0].peso) : 0;
+  const wr = r.ops ? (r.acc||0)/r.ops : null;
+  $("#rkpis").innerHTML = `<div class="kpi"><b>${wr===null?"—":pc(wr)}</b><span>assertividade da semana (${r.acc??0}/${r.ops??0})</span></div>
+    <div class="kpi"><b>${ops?pc(acc/ops):"—"}</b><span>assertividade geral (${acc}/${ops})</span></div>
+    <div class="kpi"><b>${esc(fmtR(tot))}</b><span>resultado acumulado</span></div>
+    <div class="kpi"><b>${pesos.length?esc((+pesos[pesos.length-1].peso).toLocaleString("pt-BR"))+" kg":"—"}</b><span>${pesos.length>1?(dp<=0?"▼ ":"▲ ")+Math.abs(dp).toLocaleString("pt-BR",{maximumFractionDigits:1})+" kg desde o início":"último peso"}</span></div>`;
+  const lbl = x => { const d = parse(x); return d.getDate()+"/"+pad(d.getMonth()+1); };
+  lineChart($("#gpeso"), pesos.map(r=>({l:lbl(r.k), y:+r.peso})), v=>v.toFixed(1)+" kg");
+  let ac = 0; lineChart($("#gres"), rows.filter(r=>has(r.res)).map(r=>({l:lbl(r.k), y:(ac+=(+r.res))})), v=>"R$ "+Math.round(v).toLocaleString("pt-BR"));
+  $("#rtable").innerHTML = `<thead><tr><th>Semana</th><th class="n">Peso</th><th class="n">Resultado</th><th class="n">Acertos</th><th class="n">Assert.</th></tr></thead><tbody>` +
+    (rows.slice().reverse().map(r=>`<tr><td>${esc(lbl(r.k))}</td><td class="n">${has(r.peso)?esc((+r.peso).toLocaleString("pt-BR"))+" kg":"—"}</td><td class="n">${has(r.res)?esc(fmtR(+r.res)):"—"}</td><td class="n">${r.ops?esc((r.acc||0)+"/"+r.ops):"—"}</td><td class="n">${r.ops?pc((r.acc||0)/r.ops):"—"}</td></tr>`).join("") || `<tr><td colspan="5" class="mut">Sem registros ainda.</td></tr>`) + "</tbody>";
+}
+function renderAjustes(){
+  document.querySelectorAll("#asub button").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === sub));
+  ["rotina","notif","backup","geral"].forEach(k => $("#a-"+k).hidden = k !== sub);
+  if (sub === "rotina") {
+    const order = [1,2,3,4,5,6,0];
+    $("#eday").innerHTML = order.map(i=>`<button data-ed="${i}" aria-pressed="${i===eDay}">${DN[i]}</button>`).join("");
+    $("#ecopyto").innerHTML = order.filter(i=>i!==eDay).map(i=>`<option value="${i}">${DN[i]}</option>`).join("");
+    const metas = S.config.metas.map(g=>g.nome);
+    $("#elist").innerHTML = S.config.semana[eDay].map((b,i)=>`<div class="erow${i%2?" b":""}">
+      <input type="time" value="${esc(b.ini)}" data-f="ini" data-i="${i}" aria-label="Início">
+      <input type="time" value="${esc(b.fim)}" data-f="fim" data-i="${i}" aria-label="Fim">
+      <input class="tt" value="${esc(b.titulo)}" data-f="titulo" data-i="${i}" aria-label="Atividade">
+      <select data-f="cat" data-i="${i}" aria-label="Categoria">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===b.cat?" selected":""}>${esc(v.nome)}</option>`).join("")}</select>
+      <select data-f="meta" data-i="${i}" aria-label="Meta">${["",...metas,"__livre"].map(m=>`<option value="${esc(m)}"${(m===(b.meta||"")&&!b.livre)||(m==="__livre"&&b.livre)?" selected":""}>${m===""?"sem meta":m==="__livre"?"tempo livre (não conta)":"meta: "+esc(m)}</option>`).join("")}</select>
+      <button class="bell" data-bell="${i}" aria-pressed="${!!b.notif}" aria-label="Avisar desta atividade">🔔</button>
+      <button class="iconbtn" data-del="${i}" aria-label="Remover atividade">✕</button></div>`).join("") || '<p class="mut">Nenhuma atividade neste dia.</p>';
+  }
+  if (sub === "notif") {
+    const N = S.config.notif;
+    $("#n-on").checked = !!N.on; $("#n-min").value = String(N.min);
+    const titles = {};
+    S.config.semana.forEach(day => day.forEach(b => { if (b.titulo === "Dormir") return; (titles[b.titulo] = titles[b.titulo] || []).push(b); }));
+    (S.config.extras || []).forEach(b => (titles[b.titulo] = titles[b.titulo] || []).push(b));
+    $("#n-list").innerHTML = Object.entries(titles).sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([t, arr]) => {
+      const on = arr.every(b => b.notif), some = arr.some(b => b.notif);
+      return `<label class="switch">${esc(t)}${some && !on ? ' <span class="mut">(alguns dias)</span>' : ""}<input type="checkbox" data-nt="${esc(t)}"${on?" checked":""}${N.on?"":" disabled"}></label>`;
+    }).join("");
+    $("#n-exact").hidden = !LN; $("#n-test").hidden = !LN;
+    if (!LN) setNStatus("As notificações funcionam no app instalado no Android.");
+  }
+  if (sub === "backup") {
+    const lb = S.meta.lastBackup;
+    $("#bk-last").textContent = lb ? "Último backup: " + new Date(lb).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Nenhum backup feito ainda.";
+  }
+  if (sub === "geral") { $("#g-nome").value = S.config.usuario || ""; $("#g-dark").checked = root.classList.contains("dk"); }
+}
+function render(){
+  if (!S || !S.config) return;
+  const h = new Date().getHours(), nome = S.config.usuario;
+  $("#hello").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + (nome ? ", " + nome : "");
+  ({hoje:renderHoje, semana:renderSemana, mes:renderMes, metas:renderMetas, registros:renderRegistros, ajustes:renderAjustes})[view]();
+}
+const cfgChanged = () => { persist(); reschedule(); render(); };
+
+/* ---------- configuração inicial ---------- */
+function showOnb(step){
+  $("#onb").hidden = false;
+  ["home","wiz","mod"].forEach(k => $("#onb-"+k).hidden = k !== step);
+  $("#onb").scrollTop = 0;
+}
+function finishOnb(config, data){
+  S = data || blank();
+  if (config) S.config = config;
+  const nm = $("#onb-nome").value.trim();
+  if (nm) S.config.usuario = nm;
+  persist(true);
+  $("#onb").hidden = true;
+  dDay = today0(); view = "hoje";
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.v === "hoje"));
+  document.querySelectorAll("section[id^=v-]").forEach(s => s.hidden = s.id !== "v-hoje");
+  render(); initNotif();
+  toast("Rotina pronta. Bom começo!");
+}
+function daysPicker(el, def){ el.innerHTML = [1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}"${def.includes(d)?" checked":""}><span>${DS[d]}</span></label>`).join(""); }
+daysPicker($("#w-trab-d"), [1,2,3,4,5]); daysPicker($("#w-tre-d"), [2,4,6]); daysPicker($("#w-est-d"), []);
+const picked = sel => [...document.querySelectorAll(sel + " input:checked")].map(i => +i.value);
+$("#onb").addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (!g) return;
+  $("#onb-err").textContent = "";
+  if (g.dataset.go === "rest") { $("#onb-file").click(); return; }
+  showOnb(g.dataset.go === "wiz" ? "wiz" : g.dataset.go === "mod" ? "mod" : "home");
+});
+$("#onb-file").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const d = await readBackupFile(f); finishOnb(null, d); toast("Backup restaurado"); }
+  catch (err) { $("#onb-err").textContent = "Esse arquivo não é um backup válido do Kairoz."; }
+});
+$("#w-ok").onclick = () => {
+  const w = { acorda: $("#w-acorda").value, dorme: $("#w-dorme").value, trabD: picked("#w-trab-d"), trabI: $("#w-trab-i").value, trabF: $("#w-trab-f").value,
+    treD: picked("#w-tre-d"), treH: $("#w-tre-h").value, treM: Math.max(10, +$("#w-tre-m").value || 60),
+    estD: picked("#w-est-d"), estH: $("#w-est-h").value, estM: Math.max(10, +$("#w-est-m").value || 60),
+    leit: $("#w-leit").checked, med: $("#w-med").checked, plan: $("#w-plan").checked };
+  const err = !w.acorda || !w.dorme ? "Preencha os horários de acordar e dormir." : (w.trabD.length && (!w.trabI || !w.trabF || w.trabF <= w.trabI)) ? "O fim do trabalho precisa ser depois do começo." : "";
+  $("#w-err").textContent = err; if (err) return;
+  finishOnb(fromWizard(w));
+};
+$("#mod-list").innerHTML = MODELOS.map(m => `<button class="opt" data-mod="${m.id}"><i>▦</i><div><b>${esc(m.nome)}</b><span>${esc(m.desc)}</span></div></button>`).join("");
+$("#mod-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-mod]"); if (!b) return;
+  const m = MODELOS.find(x => x.id === b.dataset.mod);
+  finishOnb(newConfig(fromSpec(m.spec), clone(m.metas)));
+});
+
+/* ---------- eventos ---------- */
+document.querySelector("nav.tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  view = b.dataset.v;
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section[id^=v-]").forEach(s => s.hidden = s.id !== "v-" + view);
+  render(); window.scrollTo({top:0});
+});
+function goDay(k){ dDay = parse(k); document.querySelector('nav.tabs button[data-v=hoje]').click(); }
+$("#dlist").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) toggle(dDay, b.dataset.id); });
+$("#dprev").onclick = () => { dDay = addDays(dDay,-1); render(); };
+$("#dnext").onclick = () => { dDay = addDays(dDay,1); render(); };
+$("#dtoday").onclick = () => { dDay = today0(); render(); };
+$("#wprev").onclick = () => { wMon = addDays(wMon,-7); render(); };
+$("#wnext").onclick = () => { wMon = addDays(wMon,7); render(); };
+$("#wgrid").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) goDay(b.dataset.day); });
+$("#mprev").onclick = () => { mRef = new Date(mRef.getFullYear(), mRef.getMonth()-1, 1); render(); };
+$("#mnext").onclick = () => { mRef = new Date(mRef.getFullYear(), mRef.getMonth()+1, 1); render(); };
+$("#mcal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) goDay(b.dataset.day); });
+$("#rprev").onclick = () => { rMon = addDays(rMon,-7); render(); };
+$("#rnext").onclick = () => { rMon = addDays(rMon,7); render(); };
+$("#rform").addEventListener("submit", e => {
+  e.preventDefault();
+  const num = id => { const v = $(id).value; return v === "" ? undefined : Number(v); };
+  const r = { peso: num("#rpeso"), res: num("#rres"), ops: num("#rops"), acc: num("#racc") };
+  if (r.ops !== undefined && r.acc !== undefined && r.acc > r.ops) { toast("Acertos não podem passar do número de operações"); return; }
+  Object.keys(r).forEach(k => r[k] === undefined && delete r[k]);
+  if (Object.keys(r).length) S.logs.semanas[key(rMon)] = r; else delete S.logs.semanas[key(rMon)];
+  persist(); toast("Semana salva"); render();
+});
+$("#gedit").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.gn !== undefined) {
+    const i = +t.dataset.gn, old = S.config.metas[i].nome, nv = t.value.trim() || old;
+    S.config.metas[i].nome = nv;
+    for (const d of S.config.semana) for (const b of d) if (b.meta === old) b.meta = nv;
+    for (const b of S.config.extras || []) if (b.meta === old) b.meta = nv;
+  }
+  if (t.dataset.ga !== undefined) S.config.metas[+t.dataset.ga].alvo = Math.max(1, +t.value || 1);
+  persist(); render();
+});
+$("#gedit").addEventListener("click", e => { const b = e.target.closest("[data-gd]"); if (!b) return; S.config.metas.splice(+b.dataset.gd,1); persist(); render(); });
+$("#gadd").onclick = () => { S.config.metas.push({nome:"Nova meta", alvo:1}); persist(); render(); };
+$("#limiar").onchange = e => { S.config.limiar = Math.min(100, Math.max(10, +e.target.value || 80)); persist(); render(); };
+$("#asub").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) { sub = b.dataset.a; render(); } });
+$("#eday").addEventListener("click", e => { const b = e.target.closest("[data-ed]"); if (b) { eDay = +b.dataset.ed; render(); } });
+$("#elist").addEventListener("change", e => {
+  const t = e.target, f = t.dataset.f; if (!f) return;
+  const b = S.config.semana[eDay][+t.dataset.i];
+  if (f === "meta") { delete b.meta; delete b.livre; if (t.value === "__livre") b.livre = true; else if (t.value) b.meta = t.value; }
+  else b[f] = t.value;
+  if (f === "ini" || f === "fim") S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini));
+  cfgChanged();
+});
+$("#elist").addEventListener("click", e => {
+  const bl = e.target.closest("[data-bell]");
+  if (bl) { const b = S.config.semana[eDay][+bl.dataset.bell]; b.notif = !b.notif; cfgChanged(); return; }
+  const d = e.target.closest("[data-del]"); if (!d) return;
+  S.config.semana[eDay].splice(+d.dataset.del,1); cfgChanged();
+});
+$("#eadd").onclick = () => { S.config.semana[eDay].push({ id: uid(), ini:"12:00", fim:"12:30", titulo:"Nova atividade", cat:"pessoal" }); S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini)); cfgChanged(); };
+$("#ecopy").onclick = () => { const to = +$("#ecopyto").value; S.config.semana[to] = S.config.semana[eDay].map(b => ({ ...clone(b), id: uid() })); cfgChanged(); toast("Copiado para " + DN[to]); };
+$("#n-on").onchange = e => { S.config.notif.on = e.target.checked; cfgChanged(); };
+$("#n-min").onchange = e => { S.config.notif.min = +e.target.value; cfgChanged(); };
+$("#n-list").addEventListener("change", e => {
+  const t = e.target.dataset.nt; if (t === undefined) return;
+  S.config.semana.forEach(day => day.forEach(b => { if (b.titulo === t) b.notif = e.target.checked; }));
+  (S.config.extras || []).forEach(b => { if (b.titulo === t) b.notif = e.target.checked; });
+  cfgChanged();
+});
+$("#n-test").onclick = async () => {
+  try {
+    const p = await LN.requestPermissions(); if (p.display !== "granted") { toast("Permissão negada"); return; }
+    await LN.schedule({ notifications: [{ id: 999, title: "Kairoz", body: "Notificações funcionando ✓", channelId: "rotina", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+    toast("Aviso de teste em 5 segundos");
+  } catch(e) { toast("Falha no teste"); }
+};
+$("#n-exact").onclick = async () => { try { await LN.changeExactNotificationSetting(); } catch(e) { toast("Seu Android já usa horário exato"); } };
+const doImport = async f => {
+  try { const d = await readBackupFile(f); S = d; persist(true); reschedule(); render(); toast("Backup importado"); }
+  catch(e) { toast("Arquivo de backup inválido"); }
+};
+$("#bk-exp").onclick = exportBackup;
+$("#bkgo").onclick = exportBackup;
+$("#bk-imp").onclick = () => { if (pendingImport) { pendingImport = false; $("#bk-file").click(); } else { pendingImport = true; $("#bk-imp").textContent = "Isso substitui seus dados. Toque de novo"; setTimeout(()=>{ pendingImport = false; $("#bk-imp").textContent = "Importar backup"; }, 4000); } };
+let pendingImport = false;
+$("#bk-file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; $("#bk-imp").textContent = "Importar backup"; if (f) doImport(f); });
+$("#g-nome").onchange = e => { S.config.usuario = e.target.value.trim(); persist(); render(); };
+$("#g-dark").onchange = e => setTheme(e.target.checked ? "dark" : "light");
+let resetArm = false;
+$("#g-reset").onclick = e => {
+  if (!resetArm) { resetArm = true; e.target.textContent = "Toque de novo para confirmar"; setTimeout(()=>{ resetArm=false; e.target.textContent="Começar do zero"; }, 4000); return; }
+  resetArm = false; e.target.textContent = "Começar do zero";
+  if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(n=>({id:n.id})) })).catch(()=>{});
+  S = blank(); persist(true); $("#onb-nome").value = ""; showOnb("home");
+};
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), 2400); }
+
+/* tema */
+const root = document.documentElement;
+let pref = null; try { pref = localStorage.getItem("kairoz-tema"); } catch(e) {}
+function applyTheme(){ root.classList.toggle("dk", pref ? pref === "dark" : matchMedia("(prefers-color-scheme: dark)").matches); }
+function setTheme(t){ pref = t; try { localStorage.setItem("kairoz-tema", t); } catch(e) {} applyTheme(); render(); }
+applyTheme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+$("#theme").onclick = () => setTheme(root.classList.contains("dk") ? "light" : "dark");
+new ResizeObserver(() => { if (view === "registros" && S && S.config) renderRegistros(); }).observe(document.body);
+setInterval(() => { if (view === "hoje" && !document.hidden && S && S.config) renderHoje(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { showQuote(); render(); } });
+
+/* início */
+showQuote();
+(async () => {
+  await load();
+  setTimeout(() => $("#loading").remove(), 600);
+  if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
+  S.meta = S.meta || {}; S.logs = S.logs || { semanas: {} }; S.config.notif = S.config.notif || { on: true, min: 10 };
+  render(); initNotif();
+})();
+}
+
+</script>
+</body>
+</html>
