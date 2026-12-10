@@ -159,6 +159,19 @@ summary{list-style-position:inside}
 .streakc b{display:block;font-size:20px}.streakc span{font-size:13.5px;opacity:.85}
 .drow{grid-template-columns:86px 86px minmax(0,1fr) 44px 44px}
 @media(max-width:760px){.drow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"tt tt del" "ini fim bell"}.drow [data-df=ini]{grid-area:ini}.drow [data-df=fim]{grid-area:fim}.drow .tt{grid-area:tt}.drow [data-ddel]{grid-area:del;min-width:44px;padding:0}.drow [data-dbell]{grid-area:bell}}
+.erow .plano{grid-column:1/-1;font-size:14px}
+textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;font:inherit;font-size:16px;resize:vertical}
+details.past{margin-bottom:8px;border:1px dashed var(--line);border-radius:14px;padding:6px 10px}
+details.past summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0}
+details.past .list{margin-top:6px}
+.toast{display:flex;align-items:center;gap:12px}
+.toast .undo{border:0;background:transparent;color:var(--acc);font-weight:700;padding:4px 6px}
+.toast.on{pointer-events:auto}
+.gstep{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.gstep:last-child{border-bottom:0}.gstep b{display:block;font-size:15px}.gstep span{font-size:13px;color:var(--mut)}
+.gstep .btn{min-height:36px;padding:6px 12px}
+.gok{color:var(--acc);font-weight:800;font-size:18px}.gno{color:var(--mut);font-size:22px}
+#rv-hist details{border-bottom:1px solid var(--line);padding:8px 0}#rv-hist summary{cursor:pointer;font-weight:600}
 .err{color:#e5484d;font-size:13px;margin-top:6px}
 </style>
 </head>
@@ -220,8 +233,12 @@ summary{list-style-position:inside}
 <section id="v-inicio">
   <h2 id="i-hello" style="font-size:30px;margin-top:6px"></h2>
   <div class="mut" id="i-date"></div>
+  <div class="banner" id="i-upd" hidden><span id="i-upd-txt"></span><a class="btn" href="https://github.com/iago197/kairoz/releases/latest/download/Kairoz.apk" style="min-height:36px;padding:8px 12px;text-decoration:none">Baixar</a></div>
+  <div class="card" id="i-guide" hidden style="margin-top:14px"><h3>Primeiros passos</h3><p class="note" style="margin-top:2px">Para os avisos funcionarem bem no seu celular.</p><div id="i-guide-list"></div><div class="flex" style="margin-top:10px"><button class="btn" id="i-guide-ok">Concluir</button></div></div>
   <button class="streakc" id="i-streak" data-go2="hoje"></button>
   <div class="quote" id="quote"><p></p><span></span></div>
+  <div class="card" id="i-clean" hidden style="margin-top:14px"><h3>Focar no essencial</h3><p class="note" id="i-clean-txt" style="margin-top:4px"></p><div class="flex"><button class="btn" id="i-clean-yes">Remover esses blocos</button><button class="btn ghost" id="i-clean-no">Manter</button></div></div>
+  <div class="banner" id="i-rev" hidden><span>Hora da revisão da semana: 3 minutos para ajustar a rotina.</span><button class="btn" data-go2="revisao" style="min-height:36px;padding:6px 12px">Revisar</button></div>
   <div class="banner" id="i-bk" hidden><span>Faz mais de uma semana desde o último backup.</span><button class="btn" data-go2="backup" style="min-height:36px;padding:6px 12px">Fazer agora</button></div>
   <div class="grid2" style="margin-top:14px">
     <button class="card ring" data-go2="hoje" id="i-today" style="text-align:left;width:100%"></button>
@@ -259,15 +276,33 @@ summary{list-style-position:inside}
   </div>
 </section>
 
+<section id="v-revisao" hidden>
+  <div class="sub" style="margin-bottom:10px"><button data-vw="semana" aria-pressed="false">Semana</button><button data-vw="mes" aria-pressed="false">Mês</button><button data-vw="revisao" aria-pressed="true">Revisão</button></div>
+  <div class="daynav"><button class="iconbtn" id="rv-prev" aria-label="Semana anterior">‹</button><div style="text-align:center"><h2 style="text-transform:none">Revisão da semana</h2><div class="mut" id="rv-sub"></div></div><button class="iconbtn" id="rv-next" aria-label="Próxima semana">›</button></div>
+  <div class="kpis" id="rv-kpis"></div>
+  <div class="grid2">
+    <div class="card" id="rv-acts"></div>
+    <div class="card">
+      <h3>Três perguntas</h3>
+      <label style="margin-top:10px">O que funcionou bem?<textarea id="rv-f" rows="3"></textarea></label>
+      <label style="margin-top:10px">O que travou ou atrapalhou?<textarea id="rv-t" rows="3"></textarea></label>
+      <label style="margin-top:10px">O que vou ajustar na próxima semana?<textarea id="rv-a" rows="3"></textarea></label>
+      <div class="flex" style="margin-top:12px"><button class="btn" id="rv-save">Salvar revisão</button><button class="btn ghost" data-go2="rotina">Editar rotina</button></div>
+      <p class="note" id="rv-saved"></p>
+    </div>
+  </div>
+  <div class="card" id="rv-hist" style="margin-top:16px" hidden></div>
+</section>
+
 <section id="v-semana" hidden>
-  <div class="sub" style="margin-bottom:10px"><button data-vw="semana" aria-pressed="true">Semana</button><button data-vw="mes" aria-pressed="false">Mês</button></div>
+  <div class="sub" style="margin-bottom:10px"><button data-vw="semana" aria-pressed="true">Semana</button><button data-vw="mes" aria-pressed="false">Mês</button><button data-vw="revisao" aria-pressed="false">Revisão</button></div>
   <div class="daynav"><button class="iconbtn" id="wprev" aria-label="Semana anterior">‹</button><div style="text-align:center"><h2>Semana</h2><div class="mut" id="wsub"></div></div><button class="iconbtn" id="wnext" aria-label="Próxima semana">›</button></div>
   <div class="kpis" id="wkpis"></div>
   <div class="week" id="wgrid"></div>
 </section>
 
 <section id="v-mes" hidden>
-  <div class="sub" style="margin-bottom:10px"><button data-vw="semana" aria-pressed="false">Semana</button><button data-vw="mes" aria-pressed="true">Mês</button></div>
+  <div class="sub" style="margin-bottom:10px"><button data-vw="semana" aria-pressed="false">Semana</button><button data-vw="mes" aria-pressed="true">Mês</button><button data-vw="revisao" aria-pressed="false">Revisão</button></div>
   <div class="daynav"><button class="iconbtn" id="mprev" aria-label="Mês anterior">‹</button><h2 id="mtitle"></h2><button class="iconbtn" id="mnext" aria-label="Próximo mês">›</button></div>
   <div class="kpis" id="mkpis"></div>
   <div class="card"><div class="cal" id="mcal"></div>
@@ -405,6 +440,7 @@ function persist(now){
     const txt = JSON.stringify(S);
     try { localStorage.setItem(KEY, txt); } catch(e) {}
     if (PR) PR.set({ key: KEY, value: txt }).catch(()=>{});
+    syncWidget();
   };
   if (now) run(); else saveT = setTimeout(run, 300);
 }
@@ -434,6 +470,7 @@ function fromSpec(spec){
     const days = range.split(",").flatMap(r => { const [a,b] = r.split("-").map(Number); const out=[]; for (let i=a;i<=(b??a);i++) out.push(i%7); return out; });
     for (const d of days) for (const it of items) {
       if (it[5] && !it[5].includes(d)) continue;
+      if (it[3] === "pessoal") continue; // rotina básica (café, banho, refeições, dormir) fica por conta da pessoa
       semana[d].push(B(it[0], it[1], it[2], it[3], it[4]));
     }
   }
@@ -442,7 +479,7 @@ function fromSpec(spec){
 }
 const MANHA = (h) => {
   const a = toMin(h);
-  return [[h,toHM(a+15),"Café e hidratação","pessoal"],[toHM(a+15),toHM(a+35),"Alongamento + meditação","saude"],[toHM(a+35),toHM(a+75),"Leitura","estudo"]];
+  return [[h,toHM(a+20),"Alongamento + meditação","saude"],[toHM(a+20),toHM(a+60),"Leitura","estudo"]];
 };
 const MODELOS = [
   { id:"trader", nome:"Trader", desc:"Pré-mercado, pregão, estudo de replay e revisões semanais.",
@@ -480,33 +517,19 @@ function newConfig(semana, metas, extras){
 function fromWizard(w){
   const semana = [[],[],[],[],[],[],[]];
   const metas = [];
-  const acorda = toMin(w.acorda), dorme = toMin(w.dorme);
+  const acorda = toMin(w.acorda);
   for (let d = 0; d < 7; d++) {
-    const L = semana[d]; let t = acorda;
-    L.push(B(toHM(t), toHM(t+15), "Café e hidratação", "pessoal")); t += 15;
+    const L = semana[d]; let t = acorda + 15; // deixa um tempo livre ao acordar
     if (w.med) { L.push(B(toHM(t), toHM(t+20), "Alongamento + meditação", "saude")); t += 20; }
     if (w.leit) { L.push(B(toHM(t), toHM(t+30), "Leitura", "estudo")); t += 30; }
-    const trab = w.trabD.includes(d);
-    if (trab) {
+    if (w.trabD.includes(d)) {
       const i = toMin(w.trabI), f = toMin(w.trabF);
-      if (i < 720 && f > 780) {
-        L.push(B(w.trabI, "12:00", "Trabalho", "mercado", "n"));
-        L.push(B("12:00", "13:00", "Almoço", "pessoal"));
-        L.push(B("13:00", w.trabF, "Trabalho", "mercado"));
-      } else {
-        L.push(B(w.trabI, w.trabF, "Trabalho", "mercado", "n"));
-        if (!(i <= 720 && f >= 780)) L.push(B("12:00", "13:00", "Almoço", "pessoal"));
-      }
-    } else {
-      L.push(B("12:00", "13:00", "Almoço", "pessoal"));
-      L.push(B("14:00", "18:00", "Livre", "pessoal", "l"));
+      if (i < 720 && f > 780) { L.push(B(w.trabI, "12:00", "Trabalho", "mercado", "n")); L.push(B("13:00", w.trabF, "Trabalho", "mercado")); }
+      else L.push(B(w.trabI, w.trabF, "Trabalho", "mercado", "n"));
     }
     if (w.treD.includes(d)) L.push(B(w.treH, toHM(toMin(w.treH)+w.treM), "Treino", "saude", "m:Treino,n"));
     if (w.estD.includes(d)) L.push(B(w.estH, toHM(toMin(w.estH)+w.estM), "Estudo", "estudo", "m:Estudo,n"));
-    L.push(B("19:30", "20:15", "Jantar", "pessoal"));
     if (w.plan && d === 0) L.push(B("18:00", "18:30", "Planejamento da semana", "revisao", "m:Planejamento,n"));
-    L.push(B(toHM(dorme-45), toHM(dorme), "Desligar telas", "pessoal"));
-    L.push(B(w.dorme, w.dorme, "Dormir", "pessoal"));
     L.sort((a,b)=>a.ini.localeCompare(b.ini));
   }
   if (w.treD.length) metas.push({ nome: "Treino", alvo: w.treD.length });
@@ -514,6 +537,8 @@ function fromWizard(w){
   if (w.plan) metas.push({ nome: "Planejamento", alvo: 1 });
   return newConfig(semana, metas);
 }
+const BASICO = /^(caf[eé]|banho|almo[cç]o|jantar|desligar telas|dormir|livre|tempo livre|noite livre|folga|descanso)/i;
+function blocosBasicos(){ const out = []; S.config.semana.forEach((day, wd) => day.forEach(b => { if (BASICO.test(b.titulo.trim())) out.push(b); })); return out; }
 
 /* ---------- regras da rotina ---------- */
 function itemsFor(d){
@@ -534,10 +559,17 @@ function baseItems(d){
 }
 const counts = b => !b.livre && !b.opcional;
 function doneSet(d){ const k = key(d); const m = S.months[k.slice(0,7)]; return new Set((m && m.c && m.c[k]) || []); }
+function markTime(d, id){ const k = key(d), m = S.months[k.slice(0,7)]; return m && m.t && m.t[k] && m.t[k][id]; }
 function dayStats(d){
   const items = itemsFor(d), done = doneSet(d), c = items.filter(counts);
   const n = c.filter(b => done.has(b.id)).length;
   return { total: c.length, done: n, pct: c.length ? n / c.length : 0, any: done.size > 0, items, set: done };
+}
+function dayOnTime(d){ // só marcações feitas no próprio dia contam para a sequência
+  const k = key(d), items = itemsFor(d).filter(counts), done = doneSet(d);
+  if (!items.length) return { neutral: true, ok: false };
+  const n = items.filter(b => { if (!done.has(b.id)) return false; const ts = markTime(d, b.id); return !ts || key(new Date(ts)) === k; }).length;
+  return { neutral: false, ok: n / items.length >= (S.config.limiar || 80) / 100 };
 }
 function rangeStats(start, days){
   let t = 0, n = 0; const metas = {}; const lim = today0(), ini = S.config.inicio || "2000-01-01";
@@ -549,45 +581,71 @@ function rangeStats(start, days){
   }
   return { total: t, done: n, pct: t ? n / t : 0, metas };
 }
-function streak(){
-  const lim = (S.config.limiar || 80) / 100; let d = today0(), n = 0;
-  if (dayStats(d).pct < lim) d = addDays(d, -1);
-  for (let i = 0; i < 1000; i++) { if (key(d) >= (S.config.inicio||"") && dayStats(d).pct >= lim) { n++; d = addDays(d, -1); } else break; }
-  return n;
+// sequência: até 2 dias seguidos abaixo da meta são tolerados; o 3º seguido quebra. Dias sem atividades não contam.
+function streakInfo(){
+  const ini = S.config.inicio || ""; let n = 0, misses = 0, recentMisses = 0, counting = true;
+  const t0 = today0(), td = dayOnTime(t0), todayOk = !td.neutral && td.ok;
+  if (todayOk) n++;
+  for (let i = 1; i < 1500; i++) {
+    const d = addDays(t0, -i); if (key(d) < ini) break;
+    const s = dayOnTime(d); if (s.neutral) continue;
+    if (s.ok) { n++; misses = 0; counting = false; }
+    else { misses++; if (counting) recentMisses = misses; if (misses >= 3) break; }
+  }
+  if (recentMisses >= 3) { n = todayOk ? 1 : 0; recentMisses = 0; }
+  return { n, folgaUsada: todayOk ? 0 : recentMisses, todayOk };
 }
-function toggle(d, id){
+function streak(){ return streakInfo().n; }
+function setMark(d, id, on){
   const k = key(d), mk = k.slice(0,7);
   S.months[mk] = S.months[mk] || { c: {} };
+  S.months[mk].t = S.months[mk].t || {};
   const arr = new Set(S.months[mk].c[k] || []);
-  arr.has(id) ? arr.delete(id) : arr.add(id);
+  if (on) { arr.add(id); (S.months[mk].t[k] = S.months[mk].t[k] || {})[id] = new Date().toISOString(); }
+  else { arr.delete(id); if (S.months[mk].t[k]) delete S.months[mk].t[k][id]; }
   S.months[mk].c[k] = [...arr];
-  persist(); render();
+}
+function toggle(d, id){
+  const on = !doneSet(d).has(id);
+  if (!on) { withUndo("Atividade desmarcada", () => setMark(d, id, false)); }
+  else setMark(d, id, true);
+  persist(); reschedule(); render();
 }
 
 /* ---------- notificações ---------- */
-let schedT = null;
+let schedT = null, lastSched = 0;
 function reschedule(){ clearTimeout(schedT); schedT = setTimeout(doSchedule, 800); }
+function nid(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 1) % 2000000000 + 1000; }
 async function doSchedule(){
   if (!LN || !S || !S.config) return;
   try {
     const pend = await LN.getPending();
-    if (pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    const old = (pend.notifications || []).filter(n => !(n.extra && n.extra.tipo === "adiar"));
+    if (old.length) await LN.cancel({ notifications: old.map(n => ({ id: n.id })) });
     const N = S.config.notif || { on: true, min: 10 };
     if (!N.on) { setNStatus(); return; }
     const perm = await LN.checkPermissions();
     if (perm.display !== "granted") { const r = await LN.requestPermissions(); if (r.display !== "granted") { setNStatus("Permissão de notificação negada. Libere nas configurações do Android."); return; } }
-    const list = []; let id = 1000; const agora = new Date(), t0 = today0();
-    const body = b => b.ini === b.fim ? `Às ${b.ini}` : `${b.ini} às ${b.fim}`;
+    const list = []; const agora = new Date(), t0 = today0();
+    const hora = b => b.ini === b.fim ? `Às ${b.ini}` : `${b.ini} às ${b.fim}`;
     const title = b => (N.min ? `Em ${N.min} min: ` : "Agora: ") + b.titulo;
-    for (let i = 0; i < 45 && list.length < 400; i++) {
-      const d = addDays(t0, i);
+    let ultimo = null;
+    for (let i = 0; i < 45 && list.length < 450; i++) {
+      const d = addDays(t0, i), k = key(d), feitos = doneSet(d);
       for (const b of itemsFor(d)) {
-        if (!b.notif) continue;
+        if (!b.notif || feitos.has(b.id)) continue;
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini) - N.min);
-        if (at > agora) list.push({ id: id++, title: title(b), body: body(b), channelId: "rotina", schedule: { at, allowWhileIdle: true } });
+        const extra = { k, id: b.id, tipo: "tarefa" };
+        if (at > agora) { list.push({ id: nid("t|" + k + "|" + b.id), title: title(b), body: (b.plano ? "Plano: " + b.plano + " · " : "") + hora(b), channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at, allowWhileIdle: true } }); ultimo = d; }
+        if (b.meta && b.ini !== b.fim) {
+          const q = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.fim) + 30);
+          if (q > agora) list.push({ id: nid("p|" + k + "|" + b.id), title: `Conseguiu fazer ${b.titulo}?`, body: "Marque aqui para manter suas metas em dia.", channelId: "rotina", actionTypeId: "PERGUNTA", extra: { ...extra, tipo: "pergunta" }, schedule: { at: q, allowWhileIdle: true } });
+        }
       }
     }
+    if (ultimo) list.push({ id: 999001, title: "Kairoz", body: "Abra o Kairoz para renovar seus avisos dos próximos dias.", channelId: "rotina", extra: { tipo: "renovar" }, schedule: { at: new Date(ultimo.getFullYear(), ultimo.getMonth(), ultimo.getDate(), 20, 0), allowWhileIdle: true } });
     if (list.length) await LN.schedule({ notifications: list });
+    lastSched = Date.now();
     setNStatus(`${list.length} avisos programados.`);
   } catch (e) { setNStatus("Não foi possível programar os avisos: " + (e && e.message || e)); }
 }
@@ -595,7 +653,43 @@ function setNStatus(t){ const el = $("#n-status"); if (el) el.textContent = t ||
 async function initNotif(){
   if (!LN) return;
   try { await LN.createChannel({ id: "rotina", name: "Rotina", description: "Avisos das atividades", importance: 5, visibility: 1, vibration: true }); } catch(e) {}
+  try {
+    await LN.registerActionTypes({ types: [
+      { id: "TAREFA", actions: [{ id: "feito", title: "Feito" }, { id: "adiar", title: "Adiar 10 min" }] },
+      { id: "PERGUNTA", actions: [{ id: "feito", title: "Sim, fiz" }, { id: "nao", title: "Não" }] } ] });
+  } catch(e) {}
+  if (!initNotif._l) {
+    initNotif._l = true;
+    LN.addListener("localNotificationActionPerformed", async ev => {
+      const n = ev.notification || {}, x = n.extra || {};
+      if (!x.k || !x.id) return;
+      const d = parse(x.k);
+      if (ev.actionId === "feito") { setMark(d, x.id, true); persist(true); reschedule(); render(); toast("Marcado como feito"); }
+      else if (ev.actionId === "adiar") {
+        try { await LN.schedule({ notifications: [{ id: nid("a|" + x.k + "|" + x.id + "|" + Date.now()), title: n.title, body: n.body, channelId: "rotina", actionTypeId: "TAREFA", extra: { ...x, tipo: "adiar" }, schedule: { at: new Date(Date.now() + 600000), allowWhileIdle: true } }] }); toast("Aviso adiado por 10 minutos"); } catch(e) {}
+      }
+      else if (ev.actionId === "tap") { dDay = d; setView("hoje"); }
+    });
+  }
   doSchedule();
+}
+
+/* ---------- widget da tela inicial ---------- */
+const KW = isNative && CX && CX.registerPlugin ? CX.registerPlugin("KairozWidget") : null;
+let widT = null;
+function syncWidget(){
+  if (!KW || !S || !S.config) return;
+  clearTimeout(widT);
+  widT = setTimeout(() => {
+    try {
+      const dias = {};
+      for (const d of [today0(), addDays(today0(), 1)]) {
+        const done = doneSet(d);
+        dias[key(d)] = itemsFor(d).map(b => ({ i: b.ini, f: b.fim > b.ini ? b.fim : b.ini, t: b.titulo, c: counts(b), d: done.has(b.id) }));
+      }
+      KW.refresh({ data: JSON.stringify({ dias, seq: streak() }) }).catch(() => {});
+    } catch(e) {}
+  }, 700);
 }
 
 /* ---------- backup ---------- */
@@ -741,8 +835,9 @@ function renderInicio(){
   $("#i-week").innerHTML = `<h3>Semana</h3><div class="big" style="margin-top:4px">${pc(w.pct)}</div><div class="mut">${w.done}/${w.total} atividades até hoje</div>
     <div class="nx" style="margin-top:8px"><span>Metas</span><b>${metaN}/${metaT}</b></div>`;
   const lim = (S.config.limiar || 80) / 100, falta = Math.max(0, Math.ceil(lim * s.total - 1e-9) - s.done);
-  const hojeConta = s.total > 0 && s.pct >= lim;
-  const msg = hojeConta ? "Hoje já conta para a sequência. Mandou bem!" : st > 0 ? `Faltam ${falta} ${falta===1?"atividade":"atividades"} hoje para manter a sequência.` : `Comece hoje: cumpra ${falta} ${falta===1?"atividade":"atividades"} para iniciar sua sequência.`;
+  const si = streakInfo(), hojeConta = si.todayOk;
+  const fol = si.folgaUsada === 2 ? " Hoje é o último dia antes de perder a sequência." : si.folgaUsada === 1 ? " Você já usou 1 dos 2 dias de folga." : "";
+  const msg = s.total === 0 ? "Dia sem atividades: não conta nem quebra a sequência." : hojeConta ? "Hoje já conta para a sequência. Mandou bem!" : (st > 0 ? `Faltam ${falta} ${falta===1?"atividade":"atividades"} hoje para manter a sequência.` : `Comece hoje: cumpra ${falta} ${falta===1?"atividade":"atividades"} para iniciar sua sequência.`) + fol;
   $("#i-streak").innerHTML = `<div class="flame" aria-hidden="true">🔥</div><div><b>${st} ${st===1?"dia seguido":"dias seguidos"}</b><span>${esc(msg)}</span></div>`;
   $("#i-streak").classList.toggle("on", hojeConta);
   const hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
@@ -756,8 +851,17 @@ function renderInicio(){
     (pend ? `<p class="note">${pend} ${pend===1?"atividade já passou e ainda não foi marcada":"atividades já passaram e ainda não foram marcadas"}. <a href="#" data-go2="hoje">Marcar agora</a></p>` : "");
   const lb = S.meta.lastBackup ? new Date(S.meta.lastBackup) : null, started = parse(S.config.inicio || key(t));
   $("#i-bk").hidden = !((lb ? (Date.now() - lb) : (t - started)) > 7 * 86400000);
+  const bas = S.meta.limpeza ? [] : blocosBasicos();
+  $("#i-clean").hidden = !bas.length;
+  if (bas.length) $("#i-clean-txt").textContent = `Sua rotina tem ${bas.length} blocos de rotina básica (café, banho, refeições, dormir, tempo livre). Para focar no essencial, eles podem sair da rotina e da porcentagem.`;
+  const wd = t.getDay(), rk = key(revWeek());
+  $("#i-rev").hidden = !([6,0,1].includes(wd) && !(S.revisoes && S.revisoes[rk]));
+  $("#i-guide").hidden = !!S.meta.guiaOk;
+  if (!S.meta.guiaOk) renderGuide();
+  $("#i-upd").hidden = !novaVersao;
+  if (novaVersao) $("#i-upd-txt").textContent = `Nova versão do Kairoz disponível (1.${novaVersao}).`;
 }
-let dEdit = false;
+let dEdit = false, dPastOpen = false;
 function dayList(d){ // garante a lista personalizada do dia
   const k = key(d); S.dias = S.dias || {};
   if (!S.dias[k]) S.dias[k] = { lista: baseItems(d) };
@@ -784,15 +888,21 @@ function renderHoje(){
   $("#dsub").textContent = DN[dDay.getDay()] + ", " + dDay.getDate() + " de " + MN[dDay.getMonth()];
   $("#dtoday").hidden = isToday;
   const s = dayStats(dDay), now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
-  if (dEdit) renderDayEditor(); else
-  $("#dlist").innerHTML = s.items.map((b, idx) => {
+  const itemHTML = (b, idx) => {
     const done = s.set.has(b.id);
     const isNow = isToday && b.ini <= hm && hm < (b.fim > b.ini ? b.fim : b.ini);
     const hora = b.ini === b.fim ? esc(b.ini) : esc(b.ini) + `<small>até ${esc(b.fim)}</small>`;
-    const subt = [b.pontual ? "só neste dia" : "", b.meta ? "meta: " + b.meta : "", b.livre ? "tempo livre" : "", b.opcional ? "opcional" : "", b.notif && S.config.notif.on ? "🔔" : ""].filter(Boolean).join(" · ");
+    const subt = [b.pontual ? "só neste dia" : "", b.autor ? "por " + b.autor : "", b.plano ? "plano: " + b.plano : "", b.meta ? "meta: " + b.meta : "", b.livre ? "tempo livre" : "", b.opcional ? "opcional" : "", b.notif && S.config.notif.on ? "🔔" : ""].filter(Boolean).join(" · ");
     return `<button class="item${idx%2?" b":""}${done?" done":""}${isNow?" now":""}${b.livre?" free":""}" data-id="${esc(b.id)}" aria-pressed="${done}">
       <span class="t">${hora}</span><span class="n">${esc(b.titulo)}${subt?`<em>${esc(subt)}</em>`:""}</span><span class="chk"></span></button>`;
-  }).join("") || '<p class="mut">Nada programado.</p>';
+  };
+  if (dEdit) renderDayEditor();
+  else if (!s.items.length) $("#dlist").innerHTML = '<p class="mut">Nada programado.</p>';
+  else if (isToday) {
+    const passou = b => s.set.has(b.id) || (b.ini !== b.fim ? b.fim <= hm : b.ini < hm);
+    const ab = s.items.filter(b => !passou(b)), fe = s.items.filter(passou);
+    $("#dlist").innerHTML = (fe.length ? `<details class="past"${dPastOpen ? " open" : ""}><summary>Concluídas e passadas (${fe.length})</summary><div class="list">${fe.map(itemHTML).join("")}</div></details>` : "") + (ab.map(itemHTML).join("") || '<p class="mut" style="text-align:center">Tudo do dia já passou. Bom descanso!</p>');
+  } else $("#dlist").innerHTML = s.items.map(itemHTML).join("");
   $("#dring").innerHTML = ring(s.pct, pc(s.pct), `${s.done}/${s.total} atividades`);
   $("#dgoals").innerHTML = goalsHTML(rangeStats(monday(dDay), 7), 1);
   const st = streak();
@@ -1068,7 +1178,8 @@ function renderAjustes(){
       <select data-f="cat" data-i="${i}" aria-label="Categoria">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===b.cat?" selected":""}>${esc(v.nome)}</option>`).join("")}</select>
       <select data-f="meta" data-i="${i}" aria-label="Meta">${["",...metas,"__livre"].map(m=>`<option value="${esc(m)}"${(m===(b.meta||"")&&!b.livre)||(m==="__livre"&&b.livre)?" selected":""}>${m===""?"sem meta":m==="__livre"?"tempo livre (não conta)":"meta: "+esc(m)}</option>`).join("")}</select>
       <button class="bell" data-bell="${i}" aria-pressed="${!!b.notif}" aria-label="Avisar desta atividade">🔔</button>
-      <button class="iconbtn" data-del="${i}" aria-label="Remover atividade">✕</button></div>`).join("") || '<p class="mut">Nenhuma atividade neste dia.</p>';
+      <button class="iconbtn" data-del="${i}" aria-label="Remover atividade">✕</button>
+      <input class="plano" value="${esc(b.plano || "")}" data-f="plano" data-i="${i}" placeholder="Plano se-então (opcional): se der 13h45, visto a roupa do treino" aria-label="Plano se-então"></div>`).join("") || '<p class="mut">Nenhuma atividade neste dia.</p>';
   }
   if (sub === "notif") {
     const N = S.config.notif;
@@ -1092,7 +1203,7 @@ function renderAjustes(){
 }
 function render(){
   if (!S || !S.config) return;
-  ({inicio:renderInicio, hoje:renderHoje, semana:renderSemana, mes:renderMes, metas:renderMetas, registros:renderRegistros, ajustes:renderAjustes})[view]();
+  ({inicio:renderInicio, revisao:renderRevisao, hoje:renderHoje, semana:renderSemana, mes:renderMes, metas:renderMetas, registros:renderRegistros, ajustes:renderAjustes})[view]();
 }
 const cfgChanged = () => { persist(); reschedule(); render(); };
 
@@ -1143,9 +1254,99 @@ $("#mod-list").addEventListener("click", e => {
   finishOnb(newConfig(fromSpec(m.spec), clone(m.metas)));
 });
 
+
+/* ---------- guia de primeiro uso ---------- */
+async function renderGuide(){
+  const st = S.meta.guia || {};
+  let perm = "—";
+  if (LN) { try { perm = (await LN.checkPermissions()).display; } catch(e) {} }
+  const ok = v => v ? '<span class="gok">✓</span>' : '<span class="gno">•</span>';
+  $("#i-guide-list").innerHTML = `
+    <div class="gstep">${ok(perm === "granted")}<div><b>Permitir notificações</b><span>Para receber os avisos das atividades.</span></div>${perm === "granted" || !LN ? "<span></span>" : '<button class="btn ghost" data-guide="perm">Permitir</button>'}</div>
+    <div class="gstep">${ok(st.exato)}<div><b>Horário exato</b><span>Para o aviso chegar no minuto certo.</span></div>${LN ? '<button class="btn ghost" data-guide="exato">Abrir</button>' : "<span></span>"}</div>
+    <div class="gstep">${ok(st.bateria)}<div><b>Bateria sem restrições</b><span>Configurações → Apps → Kairoz → Bateria → Sem restrições. Sem isso, alguns celulares bloqueiam os avisos.</span></div><button class="btn ghost" data-guide="bateria">${st.bateria ? "Feito" : "Já fiz"}</button></div>
+    <div class="gstep">${ok(st.teste)}<div><b>Testar um aviso</b><span>Chega em 5 segundos.</span></div>${LN ? '<button class="btn ghost" data-guide="teste">Testar</button>' : "<span></span>"}</div>`;
+}
+$("#i-guide").addEventListener("click", async e => {
+  if (e.target.id === "i-guide-ok") { S.meta.guiaOk = true; persist(); render(); return; }
+  const b = e.target.closest("[data-guide]"); if (!b) return;
+  S.meta.guia = S.meta.guia || {};
+  const g = b.dataset.guide;
+  try {
+    if (g === "perm") { await LN.requestPermissions(); reschedule(); }
+    if (g === "exato") { S.meta.guia.exato = true; await LN.changeExactNotificationSetting(); }
+    if (g === "bateria") S.meta.guia.bateria = true;
+    if (g === "teste") { S.meta.guia.teste = true; await LN.schedule({ notifications: [{ id: 999, title: "Kairoz", body: "Notificações funcionando ✓", channelId: "rotina", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] }); toast("Aviso de teste em 5 segundos"); }
+  } catch(err) {}
+  persist(); renderGuide();
+});
+
+/* ---------- aviso de versão nova ---------- */
+let novaVersao = 0;
+async function checkUpdate(){
+  if (!isNative || !window.capacitorApp) return;
+  try {
+    const hoje = key(today0()); let c = null;
+    try { c = JSON.parse(localStorage.getItem("kairoz-upd") || "null"); } catch(e) {}
+    let tag = c && c.dia === hoje ? c.tag : null;
+    if (!tag) {
+      const r = await fetch("https://api.github.com/repos/iago197/kairoz/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) return;
+      tag = (await r.json()).tag_name || "";
+      try { localStorage.setItem("kairoz-upd", JSON.stringify({ dia: hoje, tag })); } catch(e) {}
+    }
+    const remoto = +String(tag).split(".")[1] || 0, local = +(await capacitorApp.App.getInfo()).build || 0;
+    novaVersao = remoto > local ? remoto : 0;
+    if (novaVersao && view === "inicio") render();
+  } catch(e) {}
+}
+
+/* ---------- revisão semanal guiada ---------- */
+let rvMon = null;
+function revWeek(){ const t = today0(), wd = t.getDay(); return monday(wd === 6 || wd === 0 ? t : addDays(t, -7)); }
+function actStats(endDay, days){
+  const m = {};
+  for (let i = 0; i < days; i++) {
+    const d = addDays(endDay, -i); if (d > today0() || key(d) < (S.config.inicio || "")) continue;
+    const done = doneSet(d);
+    for (const b of itemsFor(d).filter(counts)) { const k = b.titulo; m[k] = m[k] || { t: 0, f: 0 }; m[k].t++; if (done.has(b.id)) m[k].f++; }
+  }
+  return Object.entries(m).filter(([, v]) => v.t >= 2).map(([nome, v]) => ({ nome, ...v, p: v.f / v.t }));
+}
+function renderRevisao(){
+  const mon = rvMon || revWeek(), end = addDays(mon, 6), k = key(mon);
+  $("#rv-sub").textContent = `${mon.getDate()}/${pad(mon.getMonth()+1)} a ${end.getDate()}/${pad(end.getMonth()+1)}`;
+  const w = rangeStats(mon, 7), si = streakInfo();
+  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,g.alvo),0), metaT = S.config.metas.reduce((a,g)=>a+g.alvo,0);
+  $("#rv-kpis").innerHTML = `<div class="kpi"><b>${pc(w.pct)}</b><span>da rotina cumprida</span></div><div class="kpi"><b>${w.done}/${w.total}</b><span>atividades feitas</span></div><div class="kpi"><b>${metaN}/${metaT}</b><span>metas da semana</span></div><div class="kpi"><b>${si.n}</b><span>dias de sequência</span></div>`;
+  const st = actStats(end, 28).sort((a,b) => a.p - b.p);
+  const row = a => `<div class="nx"><span>${esc(a.nome)}</span><b>${a.f}/${a.t} · ${pc(a.p)}</b></div>`;
+  const piores = st.filter(a => a.p < 1).slice(0, 5), melhores = st.slice().reverse().filter(a => a.p >= 0.5).slice(0, 3);
+  $("#rv-acts").innerHTML = st.length ? `<h3>Mais puladas (últimas 4 semanas)</h3>${piores.map(row).join("") || '<p class="mut">Nenhuma atividade pulada. Excelente!</p>'}<h3 style="margin-top:14px">Mais consistentes</h3>${melhores.map(row).join("") || '<p class="mut">Ainda sem dados suficientes.</p>'}<p class="note">Atividade que quase nunca acontece é candidata a mudar de horário, ficar mais curta ou sair da rotina.</p>` : '<h3>Atividades</h3><p class="mut">Ainda não há dados suficientes. Use o app por alguns dias.</p>';
+  const r = (S.revisoes && S.revisoes[k]) || {};
+  $("#rv-f").value = r.f || ""; $("#rv-t").value = r.t || ""; $("#rv-a").value = r.a || "";
+  $("#rv-saved").textContent = r.at ? "Revisão salva em " + new Date(r.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+  const ant = Object.keys(S.revisoes || {}).filter(x => x !== k).sort().reverse().slice(0, 8);
+  $("#rv-hist").hidden = !ant.length;
+  $("#rv-hist").innerHTML = ant.length ? `<h3>Revisões anteriores</h3>` + ant.map(x => { const v = S.revisoes[x], d = parse(x); return `<details><summary>Semana de ${d.getDate()}/${pad(d.getMonth()+1)}</summary><p><b>Funcionou:</b> ${esc(v.f || "—")}</p><p><b>Travou:</b> ${esc(v.t || "—")}</p><p><b>Ajustar:</b> ${esc(v.a || "—")}</p></details>`; }).join("") : "";
+}
+$("#rv-save").onclick = () => {
+  const k = key(rvMon || revWeek()); S.revisoes = S.revisoes || {};
+  S.revisoes[k] = { f: $("#rv-f").value.trim(), t: $("#rv-t").value.trim(), a: $("#rv-a").value.trim(), at: new Date().toISOString() };
+  persist(); render(); toast("Revisão salva");
+};
+$("#rv-prev").onclick = () => { rvMon = addDays(rvMon || revWeek(), -7); render(); };
+$("#rv-next").onclick = () => { rvMon = addDays(rvMon || revWeek(), 7); render(); };
+$("#i-clean").addEventListener("click", e => {
+  if (e.target.id === "i-clean-yes") { withUndo("Blocos básicos removidos da rotina", () => { S.config.semana = S.config.semana.map(day => day.filter(b => !BASICO.test(b.titulo.trim()))); S.meta.limpeza = true; }); persist(); reschedule(); render(); }
+  if (e.target.id === "i-clean-no") { S.meta.limpeza = true; persist(); render(); }
+});
+$("#dlist").addEventListener("toggle", e => { if (e.target.matches && e.target.matches("details.past")) dPastOpen = e.target.open; }, true);
+
 /* ---------- eventos ---------- */
 function setView(v){
-  view = v; const tab = v === "mes" ? "semana" : v;
+  view = v;
+  const tab = v === "mes" || v === "revisao" ? "semana" : v;
   document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.v === tab));
   document.querySelectorAll("section[id^=v-]").forEach(s => s.hidden = s.id !== "v-" + view);
   render(); window.scrollTo({top:0});
@@ -1163,11 +1364,11 @@ $("#dlist").addEventListener("click", e => {
   const bell = t.closest("[data-dbell]");
   if (bell) { const x = dayList(dDay).find(z => z.id === bell.dataset.dbell); x.notif = !x.notif; dayChanged(); return; }
   const del = t.closest("[data-ddel]");
-  if (del) { const L = dayList(dDay); L.splice(L.findIndex(z => z.id === del.dataset.ddel), 1); dayChanged(); return; }
+  if (del) { withUndo("Atividade removida deste dia", () => { const L = dayList(dDay); L.splice(L.findIndex(z => z.id === del.dataset.ddel), 1); }); dayChanged(); return; }
   if (t.id === "d-add") { dayList(dDay).push({ id: uid(), ini: "12:00", fim: "13:00", titulo: "Nova atividade", cat: "pessoal", pontual: true, notif: true }); dayChanged(); return; }
   if (t.id === "d-clear") {
     if (!t._arm) { t._arm = true; t.textContent = "Remove tudo deste dia. Tocar de novo"; setTimeout(() => { t._arm = false; t.textContent = "Esvaziar o dia"; }, 4000); return; }
-    S.dias = S.dias || {}; S.dias[key(dDay)] = { lista: [] }; dayChanged(); toast("Dia esvaziado. Adicione o que vai fazer."); return;
+    withUndo("Dia esvaziado", () => { S.dias = S.dias || {}; S.dias[key(dDay)] = { lista: [] }; }); dayChanged(); return;
   }
   if (t.id === "d-reset") { delete S.dias[key(dDay)]; dayChanged(); toast("Este dia voltou à rotina padrão"); return; }
   if (t.id === "d-done") { dEdit = false; render(); toast("Dia atualizado"); }
@@ -1200,7 +1401,7 @@ $("#gedit").addEventListener("change", e => {
   if (t.dataset.ga !== undefined) S.config.metas[+t.dataset.ga].alvo = Math.max(1, +t.value || 1);
   persist(); render();
 });
-$("#gedit").addEventListener("click", e => { const b = e.target.closest("[data-gd]"); if (!b) return; S.config.metas.splice(+b.dataset.gd,1); persist(); render(); });
+$("#gedit").addEventListener("click", e => { const b = e.target.closest("[data-gd]"); if (!b) return; withUndo("Meta removida", () => S.config.metas.splice(+b.dataset.gd,1)); persist(); render(); });
 $("#gadd").onclick = () => { S.config.metas.push({nome:"Nova meta", alvo:1}); persist(); render(); };
 $("#limiar").onchange = e => { S.config.limiar = Math.min(100, Math.max(10, +e.target.value || 80)); persist(); render(); };
 $("#asub").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) { sub = b.dataset.a; render(); } });
@@ -1209,6 +1410,7 @@ $("#elist").addEventListener("change", e => {
   const t = e.target, f = t.dataset.f; if (!f) return;
   const b = S.config.semana[eDay][+t.dataset.i];
   if (f === "meta") { delete b.meta; delete b.livre; if (t.value === "__livre") b.livre = true; else if (t.value) b.meta = t.value; }
+  else if (f === "plano") { const v = t.value.trim(); if (v) b.plano = v; else delete b.plano; }
   else b[f] = t.value;
   if (f === "ini" || f === "fim") S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini));
   cfgChanged();
@@ -1217,7 +1419,7 @@ $("#elist").addEventListener("click", e => {
   const bl = e.target.closest("[data-bell]");
   if (bl) { const b = S.config.semana[eDay][+bl.dataset.bell]; b.notif = !b.notif; cfgChanged(); return; }
   const d = e.target.closest("[data-del]"); if (!d) return;
-  S.config.semana[eDay].splice(+d.dataset.del,1); cfgChanged();
+  withUndo("Atividade removida da rotina", () => S.config.semana[eDay].splice(+d.dataset.del,1)); cfgChanged();
 });
 $("#eadd").onclick = () => { S.config.semana[eDay].push({ id: uid(), ini:"12:00", fim:"12:30", titulo:"Nova atividade", cat:"pessoal" }); S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini)); cfgChanged(); };
 $("#ecopy").onclick = () => { const to = +$("#ecopyto").value; S.config.semana[to] = S.config.semana[eDay].map(b => ({ ...clone(b), id: uid() })); cfgChanged(); toast("Copiado para " + DN[to]); };
@@ -1255,7 +1457,15 @@ $("#g-reset").onclick = e => {
   if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(n=>({id:n.id})) })).catch(()=>{});
   S = blank(); persist(true); $("#onb-nome").value = ""; showOnb("home");
 };
-function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), 2400); }
+function toast(t){ const el = $("#toast"); el.innerHTML = ""; el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), 2400); }
+let undoSnap = null;
+function withUndo(msg, fn){
+  undoSnap = JSON.stringify(S); fn();
+  const el = $("#toast"); el.innerHTML = ""; const sp = document.createElement("span"); sp.textContent = msg;
+  const bt = document.createElement("button"); bt.className = "undo"; bt.textContent = "Desfazer";
+  bt.onclick = () => { if (!undoSnap) return; S = JSON.parse(undoSnap); undoSnap = null; persist(true); reschedule(); render(); el.classList.remove("on"); };
+  el.append(sp, bt); el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove("on"); undoSnap = null; }, 5000);
+}
 
 /* tema */
 const root = document.documentElement;
@@ -1267,7 +1477,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyThe
 $("#theme").onclick = () => setTheme(root.classList.contains("dk") ? "light" : "dark");
 new ResizeObserver(() => { if (view === "registros" && S && S.config) drawRgCharts(); }).observe(document.body);
 setInterval(() => { if ((view === "hoje" || view === "inicio") && !document.hidden && S && S.config) render(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { showQuote(); render(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { showQuote(); render(); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
 
 /* versão */
 (async () => {
@@ -1283,7 +1493,7 @@ showQuote();
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
   S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migrateRegistros(); persist(true);
-  render(); initNotif();
+  render(); initNotif(); checkUpdate();
 })();
 }
 
