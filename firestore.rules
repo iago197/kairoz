@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function casal(id) { return get(/databases/$(database)/documents/casais/$(id)).data; }
+
+    // perfil de cada pessoa: só ela lê e escreve
+    match /users/{u} {
+      allow read, write: if signed() && request.auth.uid == u;
+    }
+
+    // convite de 6 letras: quem tem o código consegue ler
+    match /convites/{code} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.dono == request.auth.uid;
+      allow delete: if signed() && resource.data.dono == request.auth.uid;
+    }
+
+    // a dupla: só os dois membros leem; quem entra precisa de um convite válido
+    match /casais/{cid} {
+      allow get: if signed() && (resource == null || request.auth.uid in resource.data.membros);
+      allow create: if signed()
+        && request.resource.data.membros.size() == 2
+        && request.resource.data.membros[1] == request.auth.uid
+        && request.resource.data.membros[0] != request.auth.uid
+        && exists(/databases/$(database)/documents/convites/$(cid))
+        && get(/databases/$(database)/documents/convites/$(cid)).data.dono == request.resource.data.membros[0];
+      allow update: if signed() && request.auth.uid in resource.data.membros
+        && request.resource.data.membros == resource.data.membros;
+      allow delete: if signed() && request.auth.uid in resource.data.membros;
+    }
+
+    // o dia compartilhado: o dono escreve, o par lê
+    match /dia/{u} {
+      allow write: if signed() && request.auth.uid == u;
+      allow get: if signed() && (resource == null || request.auth.uid == u
+        || (resource.data.casal is string && request.auth.uid in casal(resource.data.casal).membros));
+    }
+
+    // tarefas que o par manda: o par cria, o dono lê e apaga
+    match /pedidos/{u}/itens/{id} {
+      allow read, delete: if signed() && request.auth.uid == u;
+      allow create: if signed()
+        && request.resource.data.autorUid == request.auth.uid
+        && u != request.auth.uid
+        && request.auth.uid in casal(request.resource.data.casal).membros
+        && u in casal(request.resource.data.casal).membros
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 80;
+    }
+  }
+}

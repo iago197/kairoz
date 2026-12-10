@@ -2,9 +2,26 @@
   "appId": "com.iagoanper.kairoz",
   "appName": "Kairoz",
   "webDir": "www",
-  "android": { "backgroundColor": "#0b0b10" },
+  "android": {
+    "backgroundColor": "#0b0b10"
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 1200, "launchAutoHide": true, "backgroundColor": "#0b0b10", "showSpinner": false },
-    "LocalNotifications": { "smallIcon": "ic_stat_kairoz", "iconColor": "#d36bff" }
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0b0b10",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kairoz",
+      "iconColor": "#d36bff"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    }
   }
 }

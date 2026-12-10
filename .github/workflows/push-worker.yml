@@ -1,0 +1,32 @@
+name: Servidor de avisos
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/push-worker.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Conferir segredos
+        env:
+          A: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          B: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          C: ${{ secrets.FIREBASE_SA }}
+        run: |
+          [ -n "$A" ] || { echo "::error::Falta o segredo CLOUDFLARE_API_TOKEN"; exit 1; }
+          [ -n "$B" ] || { echo "::error::Falta o segredo CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          [ -n "$C" ] || { echo "::error::Falta o segredo FIREBASE_SA"; exit 1; }
+          echo "$C" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['client_email'] and d['private_key']" || { echo "::error::FIREBASE_SA não é o arquivo JSON da conta de serviço"; exit 1; }
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            FIREBASE_SA
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "770750167373",
+    "project_id": "kairoz-3d188",
+    "storage_bucket": "kairoz-3d188.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:770750167373:android:d830d5e4a4d99104849f04",
+        "android_client_info": {
+          "package_name": "com.iagoanper.kairoz"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACT0dR5hZopR_0HWHarXxZNENe2dIkXC0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
