@@ -1555,7 +1555,7 @@ showQuote();
 
 /* ---------- casal: conta, convite, dia compartilhado e tarefas ---------- */
 const FB_CFG = { apiKey: "AIzaSyDhNLq4LpGI1GNSmHOYV8eRwEana5sQe3s", authDomain: "kairoz-3d188.firebaseapp.com", projectId: "kairoz-3d188", storageBucket: "kairoz-3d188.firebasestorage.app", messagingSenderId: "770750167373", appId: "1:770750167373:web:2d06e572a7f512d7849f04" };
-const PUSH_URL = ""; // endereço do servidor de avisos (Cloudflare Worker); vazio = sem push
+const PUSH_URL = "https://kairoz-push.iagoandrade10.workers.dev"; // endereço do servidor de avisos (Cloudflare Worker); vazio = sem push
 const PN = isNative && window.capacitorPushNotifications ? capacitorPushNotifications.PushNotifications : null;
 const C = { ok: false, user: null, casal: null, par: null, parNome: "", dia: null, conv: null, erro: "", dRef: 0, unsub: [], pubLast: "", fcm: null, pushOk: false, enviando: false };
 let fa = null, fdb = null;
