@@ -738,12 +738,11 @@ function syncWidget(){
   clearTimeout(widT);
   widT = setTimeout(() => {
     try {
-      const dias = {};
-      for (const d of [today0(), addDays(today0(), 1)]) {
-        const done = doneSet(d);
-        dias[key(d)] = itemsFor(d).map(b => ({ i: b.ini, f: b.fim > b.ini ? b.fim : b.ini, t: b.titulo, c: counts(b), d: done.has(b.id) }));
-      }
-      KW.refresh({ data: JSON.stringify({ dias, seq: streak() }) }).catch(() => {});
+      const t = today0(), st = dayStats(t), si = streakInfo(), mon = monday(t), tm = dayStats(addDays(t, 1));
+      const sem = [];
+      for (let i = 0; i < 7; i++) { const d = addDays(mon, i); if (d > t) { sem.push(-1); continue; } const x = dayStats(d); sem.push(x.total ? Math.round(x.pct * 100) : -1); }
+      const data = { k: key(t), pct: st.total ? Math.round(st.pct * 100) : -1, feitas: st.done, tot: st.total, seq: si.n, ok: !!si.todayOk, folga: si.folgaUsada || 0, sem, wi: (t.getDay() + 6) % 7, lim: S.config.limiar || 80, k2: key(addDays(t, 1)), tot2: tm.total };
+      KW.refresh({ data: JSON.stringify(data) }).catch(() => {});
     } catch(e) {}
   }, 700);
 }
