@@ -48,7 +48,7 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          for t in 1 2 3; do ./gradlew assembleRelease --no-daemon && break; [ $t = 3 ] && exit 1; echo "Tentando de novo em 60s (servidor de bibliotecas ocupado)"; sleep 60; done
           cp app/build/outputs/apk/release/app-release.apk ../Kairoz.apk
 
       - name: Publicar versão
