@@ -47,12 +47,51 @@ public class KairozWidget extends AppWidgetProvider {
     static void atualizarTodos(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
         Class<?>[] tipos = {KairozWidget.class, KairozWidgetClaro.class};
-        for (Class<?> c : tipos) for (int id : mgr.getAppWidgetIds(new android.content.ComponentName(ctx, c))) updateWidget(ctx, mgr, id);
+        int n = 0;
+        for (Class<?> c : tipos) for (int id : mgr.getAppWidgetIds(new android.content.ComponentName(ctx, c))) { updateWidget(ctx, mgr, id); n++; }
+        if (n > 0) agendarMeiaNoite(ctx);
     }
+
+    static final String MEIA_NOITE = "com.iagoanper.kairoz.WIDGET_MEIA_NOITE";
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         for (int id : ids) updateWidget(ctx, mgr, id);
+        agendarMeiaNoite(ctx);
+    }
+
+    @Override
+    public void onReceive(Context ctx, Intent it) {
+        String a = it.getAction();
+        if (MEIA_NOITE.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)
+                || Intent.ACTION_DATE_CHANGED.equals(a) || Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
+            atualizarTodos(ctx);
+            return;
+        }
+        super.onReceive(ctx, it);
+    }
+
+    /** Alarme logo depois da meia-noite, para o widget virar o dia sozinho, sem abrir o app. */
+    static void agendarMeiaNoite(Context ctx) {
+        try {
+            Calendar c = Calendar.getInstance();
+            c.add(Calendar.DAY_OF_MONTH, 1);
+            c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 20); c.set(Calendar.MILLISECOND, 0);
+            Intent it = new Intent(ctx, KairozWidget.class);
+            it.setAction(MEIA_NOITE);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, 7001, it, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            android.app.AlarmManager am = (android.app.AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+                else am.setExact(android.app.AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+            } catch (SecurityException e) {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+                else am.set(android.app.AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), pi);
+            }
+        } catch (Exception e) {
+            // sem alarme: o widget ainda vira o dia na atualização periódica
+        }
     }
 
     @Override
@@ -161,10 +200,16 @@ public class KairozWidget extends AppWidgetProvider {
                     temDados = true;
                     pct = d.optInt("pct", -1); feitas = d.optInt("feitas"); tot = d.optInt("tot");
                     ok = d.optBoolean("ok"); folga = d.optInt("folga");
-                } else if (k.equals(d.optString("k2"))) { // virou o dia e o app ainda não abriu
+                } else if (k.equals(d.optString("k2")) || (d.optJSONObject("prox") != null && d.optJSONObject("prox").has(k))) {
+                    // virou o dia e o app ainda não abriu: dia novo zerado
                     temDados = true;
-                    tot = d.optInt("tot2"); pct = tot > 0 ? 0 : -1;
-                    if (hoje == 0) sem = null;
+                    tot = k.equals(d.optString("k2")) ? d.optInt("tot2") : d.optJSONObject("prox").optInt(k);
+                    pct = tot > 0 ? 0 : -1;
+                    if (hoje == 0 || !k.equals(d.optString("k2"))) {
+                        // semana nova (ou dias sem abrir): limpa as barras de hoje em diante
+                        if (hoje == 0) sem = null;
+                        else if (sem != null) { try { for (int i = hoje; i < 7; i++) sem.put(i, -1); } catch (Exception e) { sem = null; } }
+                    } else if (sem != null) { try { sem.put(hoje, -1); } catch (Exception e) { /* ignora */ } }
                 }
             }
         } catch (Exception e) {
