@@ -1662,12 +1662,14 @@ const root = document.documentElement;
 let pref = null;
 try { if (!localStorage.getItem("kairoz-tema-v2")) { localStorage.removeItem("kairoz-tema"); localStorage.setItem("kairoz-tema-v2", "1"); } pref = localStorage.getItem("kairoz-tema"); } catch(e) {}
 const SB = isNative && window.capacitorStatusBar ? capacitorStatusBar.StatusBar : null;
+const KWB = KW;
 function applyTheme(){
   const dk = pref === "dark" || pref === "light" ? pref === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   root.classList.toggle("dk", dk);
   const bg = dk ? "#0b0b10" : "#f7f6f2";
   document.querySelector('meta[name=theme-color]')?.setAttribute("content", bg);
   if (SB) { SB.setStyle({ style: dk ? "DARK" : "LIGHT" }).catch(() => {}); SB.setBackgroundColor({ color: bg }).catch(() => {}); }
+  if (KWB) KWB.barraNavegacao({ escuro: dk, cor: bg }).catch(() => {});
 }
 function setTheme(t){ pref = t === "auto" ? null : t; try { if (pref) localStorage.setItem("kairoz-tema", pref); else localStorage.removeItem("kairoz-tema"); } catch(e) {} applyTheme(); render(); }
 applyTheme();
