@@ -174,6 +174,53 @@ details.past .list{margin-top:6px}
 .gok{color:var(--acc);font-weight:800;font-size:18px}.gno{color:var(--mut);font-size:22px}
 #rv-hist details{border-bottom:1px solid var(--line);padding:8px 0}#rv-hist summary{cursor:pointer;font-weight:600}
 .err{color:#e5484d;font-size:13px;margin-top:6px}
+@media(max-width:700px){nav.tabs{padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;gap:0!important}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 1px!important;font-size:10.5px!important;letter-spacing:-.2px;min-height:52px;background:transparent!important;box-shadow:none!important;color:var(--mut)}
+nav.tabs button .tic{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .15s}
+nav.tabs button[aria-selected=true]{color:var(--acc)!important;font-weight:700}
+nav.tabs button[aria-selected=true] .tic{background:var(--ia);box-shadow:var(--ga)}
+nav.tabs button .tlb{max-width:100%;white-space:nowrap}
+nav.tabs button{flex:1 1 0!important}nav.tabs button[data-v=ajustes]{flex-grow:1.45!important}}
+@media(min-width:701px){nav.tabs button{display:inline-flex;align-items:center;gap:6px}nav.tabs button svg{width:18px;height:18px}}
+.dayc{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;width:100%;text-align:left;margin-top:16px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+html.dk .dayc{background:linear-gradient(135deg,rgba(192,77,255,.12),rgba(11,11,16,0));border-color:#3a2a55;box-shadow:var(--ga)}
+.dayc .rg{position:relative;width:112px;height:112px}
+.dayc .rg svg{width:112px;height:112px}
+.dayc .rg div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dayc .rg b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.dayc .rg small{font-size:12px;color:var(--mut);margin-top:3px}
+.dayc .sq{display:flex;align-items:center;gap:8px}
+.dayc .sq .fl{font-size:28px;filter:grayscale(.7);opacity:.75}.dayc.on .sq .fl{filter:none;opacity:1}
+.dayc .sq b{font-size:32px;line-height:1;color:var(--sqc)}
+.dayc .sq span{font-size:13px;line-height:1.15;color:var(--ink)}
+.dayc .msg{display:block;font-size:13.5px;color:var(--mut);margin-top:8px}
+.dayc.on .msg{color:var(--okc)}
+:root{--lv1:#e5487a;--lv2:#d39b00;--lv3:#1f9d5c;--sqc:#e07b1f;--okc:#1f9d5c}
+html.dk{--lv1:#ff5c8a;--lv2:#ffd84d;--lv3:#3dff9a;--sqc:#ffb86b;--okc:#3dff9a}
+.ghead{display:flex;align-items:center;gap:12px;margin:2px 0 14px}.ghead h2{font-size:22px;text-transform:none;margin:0}.ghead .btn{min-height:38px;padding:6px 12px}
+.amenu{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.aitem{display:grid;grid-template-columns:44px 1fr 16px;gap:12px;align-items:center;padding:14px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink);min-height:68px}
+.aitem:last-child{border-bottom:0}
+.aic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--ia);border:1px solid var(--ba);font-size:20px}
+.atx b{display:block;font-size:16px}.atx small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.atx small.warn{color:#e5484d}
+.aar{color:var(--mut);font-size:22px}
+.elist{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.erow2{display:grid;grid-template-columns:1fr 44px 44px 44px;gap:4px;align-items:center;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line)}
+.erow2:last-child{border-bottom:0}
+.erow2 .et b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25}.erow2 .et span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--mut)}
+.ib:active{background:var(--ib)}
+.ib.on{color:var(--acc)}html.dk .ib.on{filter:drop-shadow(0 0 5px rgba(211,107,255,.7))}
+.ib.del{color:#e5484d}
+.mback{position:fixed;inset:0;z-index:40;background:rgba(10,8,16,.55);display:grid;place-items:center;padding:18px;backdrop-filter:blur(3px)}
+.mback[hidden]{display:none}
+.mbox{width:100%;max-width:440px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 20px 60px rgba(0,0,0,.6)}
+.mbox h3{margin:0 0 8px;font-size:19px}
+.mact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.mbox .qt{font:600 20px/1.4 system-ui,Roboto,sans-serif;margin:6px 0 10px;text-wrap:balance}
+.mbox .qa{color:var(--mut);font-size:14px}
+.mbox .qic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--ia);border:1px solid var(--ba);font-size:22px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -223,30 +270,21 @@ details.past .list{margin-top:6px}
   </div>
 </header>
 <nav class="tabs" role="tablist">
-  <button role="tab" data-v="inicio" aria-selected="true">Início</button>
-  <button role="tab" data-v="hoje">Hoje</button>
-  <button role="tab" data-v="semana">Semana</button>
-  <button role="tab" data-v="metas">Metas</button>
-  <button role="tab" data-v="registros">Registros</button>
-  <button role="tab" data-v="ajustes">Ajustes</button>
+  <button role="tab" data-v="inicio" aria-selected="true"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span><span class="tlb">Início</span></button>
+  <button role="tab" data-v="hoje"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></span><span class="tlb">Hoje</span></button>
+  <button role="tab" data-v="semana"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg></span><span class="tlb">Semana</span></button>
+  <button role="tab" data-v="metas"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span class="tlb">Metas</span></button>
+  <button role="tab" data-v="registros"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M21.4 5.6a1 1 0 1 0-3-3l-5 5a2 2 0 0 0-.5.9l-.9 2.9a.5.5 0 0 0 .6.6l2.9-.8a2 2 0 0 0 .9-.5z"/></svg></span><span class="tlb">Registros</span></button>
+  <button role="tab" data-v="ajustes"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tlb">Configurações</span></button>
 </nav>
 
 <section id="v-inicio">
   <h2 id="i-hello" style="font-size:30px;margin-top:6px"></h2>
   <div class="mut" id="i-date"></div>
   <div class="banner" id="i-upd" hidden><span id="i-upd-txt"></span><a class="btn" href="https://github.com/iago197/kairoz/releases/latest/download/Kairoz.apk" style="min-height:36px;padding:8px 12px;text-decoration:none">Baixar</a></div>
-  <div class="card" id="i-guide" hidden style="margin-top:14px"><h3>Primeiros passos</h3><p class="note" style="margin-top:2px">Para os avisos funcionarem bem no seu celular.</p><div id="i-guide-list"></div><div class="flex" style="margin-top:10px"><button class="btn" id="i-guide-ok">Concluir</button></div></div>
-  <button class="streakc" id="i-streak" data-go2="hoje"></button>
-  <div class="quote" id="quote"><p></p><span></span></div>
+  <button class="dayc" id="i-dia" data-go2="hoje"></button>
   <div class="card" id="i-clean" hidden style="margin-top:14px"><h3>Focar no essencial</h3><p class="note" id="i-clean-txt" style="margin-top:4px"></p><div class="flex"><button class="btn" id="i-clean-yes">Remover esses blocos</button><button class="btn ghost" id="i-clean-no">Manter</button></div></div>
   <div class="banner" id="i-rev" hidden><span>Hora da revisão da semana: 3 minutos para ajustar a rotina.</span><button class="btn" data-go2="revisao" style="min-height:36px;padding:6px 12px">Revisar</button></div>
-  <div class="banner" id="i-bk" hidden><span>Faz mais de uma semana desde o último backup.</span><button class="btn" data-go2="backup" style="min-height:36px;padding:6px 12px">Fazer agora</button></div>
-  <div class="grid2" style="margin-top:14px">
-    <button class="card ring" data-go2="hoje" id="i-today" style="text-align:left;width:100%"></button>
-    <button class="card" data-go2="semana" id="i-week" style="text-align:left;width:100%"></button>
-  </div>
-  <div class="card" style="margin-top:16px" id="i-next"></div>
-  <button class="card" id="i-casal" data-go2="casal" hidden style="margin-top:16px;text-align:left;width:100%"></button>
   <h3 style="margin:20px 0 10px">Atalhos</h3>
   <div class="shortcuts">
     <button data-go2="hoje"><i>☑</i>Rotina de hoje</button>
@@ -256,6 +294,12 @@ details.past .list{margin-top:6px}
     <button data-go2="metas"><i>◎</i>Metas</button>
     <button data-go2="rotina"><i>⚙</i>Editar rotina</button>
   </div>
+</section>
+
+<section id="v-guia" hidden>
+  <div class="ghead"><button class="btn ghost" data-go2="inicio">‹ Voltar</button><h2>Configurar os avisos</h2></div>
+  <div class="card" id="i-guide"><p class="note" style="margin-top:0">Quatro passos para os avisos chegarem na hora certa no seu celular.</p><div id="i-guide-list"></div>
+    <div class="flex" style="margin-top:12px"><button class="btn" id="i-guide-ok">Concluir</button><button class="btn ghost" id="i-guide-later">Lembrar em 7 dias</button></div></div>
 </section>
 
 <section id="v-hoje" hidden>
@@ -383,21 +427,27 @@ details.past .list{margin-top:6px}
 </section>
 
 <section id="v-ajustes" hidden>
-  <div class="sub" id="asub">
-    <button data-a="rotina" aria-pressed="true">Rotina</button>
-    <button data-a="notif" aria-pressed="false">Notificações</button>
-    <button data-a="backup" aria-pressed="false">Backup</button>
-    <button data-a="pdf" aria-pressed="false">Imprimir</button>
-    <button data-a="geral" aria-pressed="false">Geral</button>
+  <div id="amenu">
+    <h2 style="font-size:24px;text-transform:none;margin:4px 0 14px">Configurações</h2>
+    <div class="amenu">
+      <button class="aitem" data-a="rotina"><span class="aic">🗓️</span><span class="atx"><b>Rotina</b><small id="as-rotina">Atividades e horários de cada dia</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-a="notif"><span class="aic">🔔</span><span class="atx"><b>Notificações</b><small id="as-notif">Avisos, antecedência e guia de configuração</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-go2="casal"><span class="aic">♥️</span><span class="atx"><b>Casal</b><small id="as-casal">Conta e conexão com o seu par</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-a="aparencia"><span class="aic">🎨</span><span class="atx"><b>Aparência</b><small id="as-aparencia">Tema, frase do dia e seu nome</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-a="backup"><span class="aic">💾</span><span class="atx"><b>Backup</b><small id="as-backup">Salvar e restaurar seus dados</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-a="pdf"><span class="aic">🖨️</span><span class="atx"><b>Imprimir</b><small id="as-pdf">Rotina da semana em PDF</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-a="sobre"><span class="aic">ℹ️</span><span class="atx"><b>Sobre o app</b><small id="as-sobre">Versão e começar do zero</small></span><span class="aar">›</span></button>
+    </div>
   </div>
+  <div id="agrp" hidden>
+    <div class="ghead"><button class="btn ghost" id="aback">‹ Voltar</button><h2 id="agt"></h2></div>
   <div class="card" id="a-rotina">
-    <p class="note" style="margin-top:0">Escolha o dia e edite horários, nomes, categoria e meta. O sino liga o aviso daquela atividade.</p>
-    <div class="eday" id="eday"></div>
-    <div id="elist"></div>
-    <div class="flex" style="margin-top:8px">
-      <button class="btn ghost" id="eadd">+ Atividade</button>
+    <label>Dia da semana<select id="eday-sel"></select></label>
+    <div class="elist" id="elist"></div>
+    <div class="flex" style="margin-top:12px">
+      <button class="btn" id="eadd">+ Atividade</button>
       <button class="btn ghost" id="ecopy">Copiar este dia para…</button>
-      <select id="ecopyto" aria-label="Dia de destino"></select>
+      <select id="ecopyto" aria-label="Dia de destino" style="width:auto"></select>
     </div>
   </div>
   <div class="card" id="a-notif" hidden>
@@ -405,17 +455,24 @@ details.past .list{margin-top:6px}
     <label class="switch">Avisar com antecedência de
       <select id="n-min" style="width:auto"><option value="0">na hora</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></label>
     <h3 style="margin:18px 0 4px">Quais atividades avisam</h3>
-    <p class="note" style="margin-top:0">Vale para a atividade em todos os dias em que ela aparece. Para ajustar um dia específico, use o sino em Ajustes → Rotina.</p>
+    <p class="note" style="margin-top:0">Vale para a atividade em todos os dias em que ela aparece. Para ajustar um dia específico, use o sino em Configurações → Rotina.</p>
     <div id="n-list"></div>
     <div class="flex" style="margin-top:14px">
+      <button class="btn ghost" data-go2="guia">Guia de configuração</button>
       <button class="btn ghost" id="n-test">Testar notificação</button>
       <button class="btn ghost" id="n-exact">Permitir horário exato</button>
     </div>
     <p class="note" id="n-status"></p>
   </div>
+  <div class="card" id="a-aparencia" hidden>
+    <label>Tema<select id="g-tema"><option value="auto">Automático (segue o celular)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+    <label class="switch" style="margin-top:10px">Mostrar a frase do dia<input type="checkbox" id="g-frases"></label>
+    <p class="note" style="margin-top:0">Aparece uma vez por dia, quando você abre o app.</p>
+    <label style="margin-top:8px">Seu nome<input id="g-nome"></label>
+  </div>
   <div class="card" id="a-backup" hidden>
-    <h3>Backup</h3>
-    <p class="note" style="margin-top:4px">O backup guarda rotina, marcações, metas, peso e trades em um arquivo. Ao exportar, escolha onde salvar: Google Drive, OneDrive, Dropbox, e-mail ou WhatsApp.</p>
+    <div class="banner" id="bk-warn" hidden style="margin:0 0 12px"><span>Faz mais de uma semana desde o último backup. Vale salvar uma cópia agora.</span></div>
+    <p class="note" style="margin-top:0">O backup guarda rotina, marcações, metas, peso e trades em um arquivo. Ao exportar, escolha onde salvar: Google Drive, OneDrive, Dropbox, e-mail ou WhatsApp.</p>
     <p class="mut" id="bk-last"></p>
     <div class="flex">
       <button class="btn" id="bk-exp">Exportar backup</button>
@@ -434,15 +491,15 @@ details.past .list{margin-top:6px}
     <p class="note" id="pdf-status" aria-live="polite"></p>
     <p class="note">Depois de gerar, escolha onde salvar ou com quem compartilhar. Para imprimir, abra o arquivo e use a opção Imprimir do leitor de PDF.</p>
   </div>
-  <div class="card" id="a-geral" hidden>
-    <label>Seu nome<input id="g-nome"></label>
-    <label class="switch" style="margin-top:8px">Tema escuro<input type="checkbox" id="g-dark"></label>
-    <div class="flex" style="margin-top:16px"><button class="btn danger" id="g-reset">Começar do zero</button></div>
+  <div class="card" id="a-sobre" hidden>
+    <p class="note" id="g-ver" style="margin-top:0">Kairoz</p><p class="note" id="g-diag" style="margin-top:0"></p>
+    <div class="flex" style="margin-top:12px"><button class="btn danger" id="g-reset">Começar do zero</button></div>
     <p class="note">“Começar do zero” abre a configuração inicial de novo. Faça um backup antes, se quiser guardar seus dados.</p>
-    <p class="note" id="g-ver">Kairoz</p><p class="note" id="g-diag" style="margin-top:0"></p>
+  </div>
   </div>
 </section>
 </div>
+<div class="mback" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="m-t"><h3 id="m-t"></h3><div id="m-b"></div><div class="mact" id="m-a"></div></div></div>
 <div class="toast" id="toast"></div>
 <script src="vendor/capacitor.js"></script>
 <script>var synapse={exposeSynapse:function(){}};</script>
@@ -452,6 +509,7 @@ details.past .list{margin-top:6px}
 <script src="vendor/share.js"></script>
 <script src="vendor/jspdf.js"></script>
 <script src="vendor/app.js"></script>
+<script src="vendor/statusbar.js"></script>
 <script src="vendor/push.js"></script>
 <script src="vendor/fb-app.js"></script>
 <script src="vendor/fb-auth.js"></script>
@@ -485,7 +543,7 @@ const FS = isNative && FSM ? FSM.Filesystem : null;
 const SH = isNative && window.capacitorShare ? capacitorShare.Share : null;
 
 let S = null;
-let view = "inicio", sub = "rotina", dDay = today0(), wMon = monday(today0()), mRef = new Date(today0().getFullYear(), today0().getMonth(), 1), eDay = 1;
+let view = "inicio", sub = null, dDay = today0(), wMon = monday(today0()), mRef = new Date(today0().getFullYear(), today0().getMonth(), 1), eDay = 1;
 
 /* ---------- armazenamento local ---------- */
 const KEY = "kairoz-v1";
@@ -858,9 +916,46 @@ function showQuote(){
   const t = today0(), y = t.getFullYear(), doy = Math.round((t - new Date(y,0,1)) / 86400000);
   const idx = QUOTES.map((_, i) => i); let s = y * 9301 + 49297;
   for (let i = idx.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-  const q = QUOTES[idx[doy % idx.length]];
-  $("#quote p").textContent = "“" + q.t + "”";
-  $("#quote span").textContent = "— " + q.a + (q.c ? " · " + q.c : "");
+  return QUOTES[idx[doy % idx.length]];
+}
+function fraseHoje(force){
+  if (!S || !S.config) return false;
+  if (!force && (S.config.frases === false || S.meta.fraseDia === key(today0()))) return false;
+  const q = showQuote();
+  S.meta.fraseDia = key(today0()); persist();
+  modal({ title: "", html: `<div class="qic" aria-hidden="true">✦</div><p class="mut" style="margin:0;font-size:13px">Frase do dia</p><p class="qt">“${esc(q.t)}”</p><div class="qa">— ${esc(q.a)}${q.c ? " · " + esc(q.c) : ""}</div>`,
+    buttons: [{ t: "Não mostrar mais", cls: "ghost", fn: () => { S.config.frases = false; persist(); toast("Frases desligadas. Dá para religar em Configurações → Aparência"); } }, { t: "Bora!", fn: () => {} }] });
+  return true;
+}
+/* ---------- janela ---------- */
+let mClose = null;
+function modal(o){
+  const m = $("#modal");
+  $("#m-t").textContent = o.title || ""; $("#m-t").hidden = !o.title;
+  $("#m-b").innerHTML = o.html || "";
+  const a = $("#m-a"); a.innerHTML = "";
+  const close = () => { m.hidden = true; mClose = null; if (o.onclose) o.onclose(); };
+  (o.buttons || [{ t: "OK" }]).forEach(bt => {
+    const el = document.createElement("button"); el.className = "btn" + (bt.cls ? " " + bt.cls : ""); el.textContent = bt.t;
+    el.onclick = () => { if (bt.fn && bt.fn() === false) return; close(); };
+    a.append(el);
+  });
+  m.hidden = false; mClose = close;
+  m.onclick = e => { if (e.target === m && o.dismiss !== false) close(); };
+  if (o.onopen) o.onopen();
+  return close;
+}
+function confirmar(title, text, okT, fn, perigo){ modal({ title, html: `<p class="mut" style="margin:0">${esc(text)}</p>`, buttons: [{ t: "Cancelar", cls: "ghost" }, { t: okT, cls: perigo ? "danger" : "", fn }] }); }
+/* primeiro contato: avisos; depois, frase do dia */
+function abertura(){
+  if (!S || !S.config || !$("#modal").hidden) return;
+  if (!S.meta.guiaOk && Date.now() >= (S.meta.guiaAte || 0)) {
+    modal({ title: "Habilite as notificações", html: `<div class="qic" aria-hidden="true">🔔</div><p class="mut" style="margin:0">Para o Kairoz avisar na hora de cada atividade, faça uma configuração rápida no seu celular. Leva 1 minuto.</p>`,
+      dismiss: false,
+      buttons: [{ t: "Ignorar", cls: "ghost", fn: () => { S.meta.guiaAte = Date.now() + 7 * 86400000; persist(); setTimeout(() => fraseHoje(), 300); } }, { t: "Configurar", fn: () => { setView("guia"); } }] });
+    return;
+  }
+  fraseHoje();
 }
 
 /* ---------- componentes ---------- */
@@ -884,39 +979,27 @@ function renderInicio(){
   const now = new Date(), h = now.getHours(), nome = S.config.usuario, t = today0();
   $("#i-hello").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + (nome ? ", " + nome : "") ;
   $("#i-date").textContent = DN[t.getDay()][0].toUpperCase() + DN[t.getDay()].slice(1) + "-feira".repeat(t.getDay() > 0 && t.getDay() < 6 ? 1 : 0) + ", " + t.getDate() + " de " + MN[t.getMonth()];
-  const s = dayStats(t), w = rangeStats(monday(t), 7);
-  $("#i-today").innerHTML = ring(s.pct, pc(s.pct), `hoje · ${s.done}/${s.total} atividades`);
-  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,g.alvo),0), metaT = S.config.metas.reduce((a,g)=>a+g.alvo,0), st = streak();
-  $("#i-week").innerHTML = `<h3>Semana</h3><div class="big" style="margin-top:4px">${pc(w.pct)}</div><div class="mut">${w.done}/${w.total} atividades até hoje</div>
-    <div class="nx" style="margin-top:8px"><span>Metas</span><b>${metaN}/${metaT}</b></div>`;
-  const lim = (S.config.limiar || 80) / 100, falta = Math.max(0, Math.ceil(lim * s.total - 1e-9) - s.done);
-  const si = streakInfo(), hojeConta = si.todayOk;
+  const s = dayStats(t), st = streak(), si = streakInfo(), hojeConta = si.todayOk;
+  const limN = S.config.limiar || 80, lim = limN / 100, falta = Math.max(0, Math.ceil(lim * s.total - 1e-9) - s.done);
   const fol = si.folgaUsada === 2 ? " Hoje é o último dia antes de perder a sequência." : si.folgaUsada === 1 ? " Você já usou 1 dos 2 dias de folga." : "";
-  const msg = s.total === 0 ? "Dia sem atividades: não conta nem quebra a sequência." : hojeConta ? "Hoje já conta para a sequência. Mandou bem!" : (st > 0 ? `Faltam ${falta} ${falta===1?"atividade":"atividades"} hoje para manter a sequência.` : `Comece hoje: cumpra ${falta} ${falta===1?"atividade":"atividades"} para iniciar sua sequência.`) + fol;
-  $("#i-streak").innerHTML = `<div class="flame" aria-hidden="true">🔥</div><div><b>${st} ${st===1?"dia seguido":"dias seguidos"}</b><span>${esc(msg)}</span></div>`;
-  $("#i-streak").classList.toggle("on", hojeConta);
-  const hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
-  const items = s.items.filter(b => b.titulo !== "Dormir" || b.ini >= hm);
-  const cur = items.filter(b => b.ini <= hm && hm < b.fim && !b.livre);
-  const next = items.filter(b => b.ini > hm).slice(0, 3);
-  const pend = s.items.filter(b => counts(b) && !s.set.has(b.id) && b.fim <= hm && b.ini !== b.fim).length;
-  $("#i-next").innerHTML = `<h3>Agora</h3>` +
-    (cur.length ? cur.map(b => `<div class="nx"><span>${esc(b.titulo)}${s.set.has(b.id) ? " ✓" : ""}</span><b>até ${esc(b.fim)}</b></div>`).join("") : `<p class="mut" style="margin:6px 0">Nenhuma atividade neste horário.</p>`) +
-    (next.length ? `<h3 style="margin-top:12px">Próximas</h3>` + next.map(b => `<div class="nx"><span>${esc(b.titulo)}</span><b>${esc(b.ini)}</b></div>`).join("") : "") +
-    (pend ? `<p class="note">${pend} ${pend===1?"atividade já passou e ainda não foi marcada":"atividades já passaram e ainda não foram marcadas"}. <a href="#" data-go2="hoje">Marcar agora</a></p>` : "");
-  const lb = S.meta.lastBackup ? new Date(S.meta.lastBackup) : null, started = parse(S.config.inicio || key(t));
-  $("#i-bk").hidden = !((lb ? (Date.now() - lb) : (t - started)) > 7 * 86400000);
+  const msg = s.total === 0 ? "Dia sem atividades: não conta nem quebra a sequência." : hojeConta ? (s.pct >= 1 ? "Dia completo! ✨" : "Hoje já conta para a sequência ✓") : (st > 0 ? `Faltam ${falta} ${falta===1?"atividade":"atividades"} para manter a sequência.` : `Cumpra ${falta} ${falta===1?"atividade":"atividades"} para começar sua sequência.`) + fol;
+  const p = s.total ? s.pct : 0, P = Math.round(p * 100), lv = !s.total ? "var(--line)" : P >= limN ? "var(--lv3)" : P >= 50 ? "var(--lv2)" : "var(--lv1)";
+  const r = 46, C = 2 * Math.PI * r;
+  $("#i-dia").innerHTML = `<div class="rg"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="11"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="${lv}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 55 55)" style="filter:drop-shadow(0 0 5px ${lv})${p > 0 ? "" : ";opacity:0"}"/></svg>
+    <div><b>${s.total ? P + "%" : "–"}</b><small>${s.done}/${s.total} hoje</small></div></div>
+    <div><div class="sq"><span class="fl" aria-hidden="true">${hojeConta || si.folgaUsada === 0 ? "🔥" : "⏳"}</span><b>${st}</b><span>${st===1?"dia<br>seguido":"dias<br>seguidos"}</span></div><span class="msg">${esc(msg)}</span></div>`;
+  $("#i-dia").classList.toggle("on", hojeConta);
+  $("#i-dia").setAttribute("aria-label", `Hoje ${s.total ? P + "%" : "sem atividades"}, ${st} dias seguidos. ${msg}`);
   const bas = S.meta.limpeza ? [] : blocosBasicos();
   $("#i-clean").hidden = !bas.length;
   if (bas.length) $("#i-clean-txt").textContent = `Sua rotina tem ${bas.length} blocos de rotina básica (café, banho, refeições, dormir, tempo livre). Para focar no essencial, eles podem sair da rotina e da porcentagem.`;
   const wd = t.getDay(), rk = key(revWeek());
   $("#i-rev").hidden = !([6,0,1].includes(wd) && !(S.revisoes && S.revisoes[rk]));
-  $("#i-guide").hidden = !!S.meta.guiaOk;
-  if (!S.meta.guiaOk) renderGuide();
   $("#i-upd").hidden = !novaVersao;
-  casalHome();
   if (novaVersao) $("#i-upd-txt").textContent = `Nova versão do Kairoz disponível (1.${novaVersao}).`;
 }
+function renderGuia(){ renderGuide(); }
 let dEdit = false, dPastOpen = false;
 function dayList(d){ // garante a lista personalizada do dia
   const k = key(d); S.dias = S.dias || {};
@@ -1219,25 +1302,37 @@ $("#v-registros").addEventListener("submit", e => {
   persist(); render();
 });
 
+const AGRP = { rotina: "Rotina", notif: "Notificações", aparencia: "Aparência", backup: "Backup", pdf: "Imprimir", sobre: "Sobre o app" };
+const bkAtrasado = () => { const t = today0(), lb = S.meta.lastBackup ? new Date(S.meta.lastBackup) : null, started = parse(S.config.inicio || key(t)); return (lb ? (Date.now() - lb) : (t - started)) > 7 * 86400000; };
+const SVGI = {
+  bell: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+  bellOff: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8c0 2.3.3 4.1.8 5.5"/><path d="M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>'
+};
 function renderAjustes(){
-  document.querySelectorAll("#asub button").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === sub));
-  ["rotina","notif","backup","pdf","geral"].forEach(k => $("#a-"+k).hidden = k !== sub);
-  if (sub === "rotina") {
-    const order = [1,2,3,4,5,6,0];
-    $("#eday").innerHTML = order.map(i=>`<button data-ed="${i}" aria-pressed="${i===eDay}">${DN[i]}</button>`).join("");
-    $("#ecopyto").innerHTML = order.filter(i=>i!==eDay).map(i=>`<option value="${i}">${DN[i]}</option>`).join("");
-    const metas = S.config.metas.map(g=>g.nome);
-    $("#elist").innerHTML = S.config.semana[eDay].map((b,i)=>`<div class="erow${i%2?" b":""}">
-      <input type="time" value="${esc(b.ini)}" data-f="ini" data-i="${i}" aria-label="Início">
-      <input type="time" value="${esc(b.fim)}" data-f="fim" data-i="${i}" aria-label="Fim">
-      <input class="tt" value="${esc(b.titulo)}" data-f="titulo" data-i="${i}" aria-label="Atividade">
-      <select data-f="cat" data-i="${i}" aria-label="Categoria">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===b.cat?" selected":""}>${esc(v.nome)}</option>`).join("")}</select>
-      <select data-f="meta" data-i="${i}" aria-label="Meta">${["",...metas,"__livre"].map(m=>`<option value="${esc(m)}"${(m===(b.meta||"")&&!b.livre)||(m==="__livre"&&b.livre)?" selected":""}>${m===""?"sem meta":m==="__livre"?"tempo livre (não conta)":"meta: "+esc(m)}</option>`).join("")}</select>
-      <button class="bell" data-bell="${i}" aria-pressed="${!!b.notif}" aria-label="Avisar desta atividade">🔔</button>
-      <button class="iconbtn" data-del="${i}" aria-label="Remover atividade">✕</button>
-      <input class="plano" value="${esc(b.plano || "")}" data-f="plano" data-i="${i}" placeholder="Plano se-então (opcional): se der 13h45, visto a roupa do treino" aria-label="Plano se-então"></div>`).join("") || '<p class="mut">Nenhuma atividade neste dia.</p>';
+  const grp = sub && AGRP[sub] ? sub : null;
+  $("#amenu").hidden = !!grp; $("#agrp").hidden = !grp;
+  if (!grp) {
+    const bk = bkAtrasado(), sm = $("#as-backup");
+    sm.textContent = bk ? "Faz mais de uma semana desde o último backup" : "Salvar e restaurar seus dados"; sm.classList.toggle("warn", bk);
+    $("#as-casal").textContent = typeof C !== "undefined" && C.casal ? "Conectado com " + (C.parNome || "seu par") : "Conta e conexão com o seu par";
+    $("#as-aparencia").textContent = "Tema " + ({ auto: "automático", light: "claro", dark: "escuro" })[pref || "auto"] + " · frase do dia " + (S.config.frases === false ? "desligada" : "ligada");
+    return;
   }
-  if (sub === "notif") {
+  $("#agt").textContent = AGRP[grp];
+  Object.keys(AGRP).forEach(k => $("#a-" + k).hidden = k !== grp);
+  if (grp === "rotina") {
+    const order = [1,2,3,4,5,6,0], Dn = i => DN[i][0].toUpperCase() + DN[i].slice(1);
+    $("#eday-sel").innerHTML = order.map(i => `<option value="${i}"${i===eDay?" selected":""}>${Dn(i)}</option>`).join("");
+    $("#ecopyto").innerHTML = order.filter(i=>i!==eDay).map(i=>`<option value="${i}">${Dn(i)}</option>`).join("");
+    $("#elist").innerHTML = S.config.semana[eDay].map((b,i) => `<div class="erow2">
+      <div class="et"><b>${esc(b.titulo)}</b><span>${esc(b.ini)}${b.fim && b.fim !== b.ini ? " – " + esc(b.fim) : ""}${b.meta ? " · " + esc(b.meta) : b.livre ? " · não conta" : ""}</span></div>
+      <button class="ib${b.notif ? " on" : ""}" data-bell="${i}" aria-label="${b.notif ? "Aviso ligado" : "Aviso desligado"}: ${esc(b.titulo)}">${b.notif ? SVGI.bell : SVGI.bellOff}</button>
+      <button class="ib" data-edit="${i}" aria-label="Editar ${esc(b.titulo)}">${SVGI.edit}</button>
+      <button class="ib del" data-del="${i}" aria-label="Apagar ${esc(b.titulo)}">${SVGI.trash}</button></div>`).join("") || '<p class="mut" style="padding:12px 14px;margin:0">Nenhuma atividade neste dia.</p>';
+  }
+  if (grp === "notif") {
     const N = S.config.notif;
     $("#n-on").checked = !!N.on; $("#n-min").value = String(N.min);
     const titles = {};
@@ -1251,15 +1346,41 @@ function renderAjustes(){
     if (!LN) setNStatus("As notificações funcionam no app instalado no Android.");
     else LN.getPending().then(p => setNStatus(N.on ? `${p.notifications.length} avisos programados no aparelho.` : "Notificações desligadas.")).catch(()=>{});
   }
-  if (sub === "backup") {
+  if (grp === "backup") {
     const lb = S.meta.lastBackup;
+    $("#bk-warn").hidden = !bkAtrasado();
     $("#bk-last").textContent = lb ? "Último backup: " + new Date(lb).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Nenhum backup feito ainda.";
   }
-  if (sub === "geral") { $("#g-nome").value = S.config.usuario || ""; $("#g-dark").checked = root.classList.contains("dk"); }
+  if (grp === "aparencia") { $("#g-nome").value = S.config.usuario || ""; $("#g-tema").value = pref || "auto"; $("#g-frases").checked = S.config.frases !== false; }
+}
+/* editar uma atividade da rotina */
+function editarAtividade(i){
+  const novo = i < 0, b = novo ? { ini: "12:00", fim: "12:30", titulo: "", cat: "pessoal" } : S.config.semana[eDay][i];
+  const metas = S.config.metas.map(g => g.nome), mv = b.livre ? "__livre" : (b.meta || "");
+  modal({ title: novo ? "Nova atividade" : "Editar atividade", html: `
+    <label>Atividade<input id="ea-t" value="${esc(b.titulo)}" maxlength="60" placeholder="ex.: Academia"></label>
+    <div class="form"><label>Início<input type="time" id="ea-i" value="${esc(b.ini)}"></label><label>Fim<input type="time" id="ea-f" value="${esc(b.fim || b.ini)}"></label></div>
+    <label>Categoria<select id="ea-c">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===b.cat?" selected":""}>${esc(v.nome)}</option>`).join("")}</select></label>
+    <label>Conta para<select id="ea-m">${["",...metas,"__livre"].map(m=>`<option value="${esc(m)}"${m===mv?" selected":""}>${m===""?"sem meta":m==="__livre"?"tempo livre (não conta)":"meta: "+esc(m)}</option>`).join("")}</select></label>
+    <label>Plano (opcional)<input id="ea-p" value="${esc(b.plano || "")}" placeholder="ex.: se der 13h45, visto a roupa do treino"></label>
+    <div class="err" id="ea-err"></div>`,
+    buttons: [{ t: "Cancelar", cls: "ghost" }, { t: "Salvar", fn: () => {
+      const t = $("#ea-t").value.trim(), ini = $("#ea-i").value, fim = $("#ea-f").value || ini;
+      const err = !t ? "Dê um nome à atividade." : !ini ? "Escolha o horário de início." : fim < ini ? "O fim precisa ser depois do início." : "";
+      $("#ea-err").textContent = err; if (err) return false;
+      const x = novo ? { id: uid(), notif: false } : b;
+      x.titulo = t; x.ini = ini; x.fim = fim; x.cat = $("#ea-c").value;
+      delete x.meta; delete x.livre; const m = $("#ea-m").value; if (m === "__livre") x.livre = true; else if (m) x.meta = m;
+      const pl = $("#ea-p").value.trim(); if (pl) x.plano = pl; else delete x.plano;
+      if (novo) S.config.semana[eDay].push(x);
+      S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini));
+      cfgChanged(); toast(novo ? "Atividade adicionada" : "Atividade salva");
+    } }],
+    onopen: () => setTimeout(() => { if (novo) $("#ea-t").focus(); }, 50) });
 }
 function render(){
   if (!S || !S.config) return;
-  ({inicio:renderInicio, revisao:renderRevisao, hoje:renderHoje, semana:renderSemana, mes:renderMes, metas:renderMetas, registros:renderRegistros, ajustes:renderAjustes, casal:renderCasal})[view]();
+  ({inicio:renderInicio, revisao:renderRevisao, hoje:renderHoje, semana:renderSemana, mes:renderMes, metas:renderMetas, registros:renderRegistros, ajustes:renderAjustes, casal:renderCasal, guia:renderGuia})[view]();
 }
 const cfgChanged = () => { persist(); reschedule(); render(); };
 
@@ -1277,8 +1398,10 @@ function finishOnb(config, data){
   migrateRegistros();
   persist(true);
   $("#onb").hidden = true;
+  S.meta = S.meta || {};
   dDay = today0(); setView("inicio"); initNotif();
   toast("Rotina pronta. Bom começo!");
+  setTimeout(abertura, 900);
 }
 function daysPicker(el, def){ el.innerHTML = [1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}"${def.includes(d)?" checked":""}><span>${DS[d]}</span></label>`).join(""); }
 daysPicker($("#w-trab-d"), [1,2,3,4,5]); daysPicker($("#w-tre-d"), [2,4,6]); daysPicker($("#w-est-d"), []);
@@ -1324,7 +1447,8 @@ async function renderGuide(){
     <div class="gstep">${ok(st.teste)}<div><b>Testar um aviso</b><span>Chega em 5 segundos.</span></div>${LN ? '<button class="btn ghost" data-guide="teste">Testar</button>' : "<span></span>"}</div>`;
 }
 $("#i-guide").addEventListener("click", async e => {
-  if (e.target.id === "i-guide-ok") { S.meta.guiaOk = true; persist(); render(); return; }
+  if (e.target.id === "i-guide-ok") { S.meta.guiaOk = true; persist(); toast("Avisos configurados ✓"); setView("inicio"); setTimeout(() => fraseHoje(), 300); return; }
+  if (e.target.id === "i-guide-later") { S.meta.guiaAte = Date.now() + 7 * 86400000; persist(); toast("Vou lembrar em 7 dias"); setView("inicio"); setTimeout(() => fraseHoje(), 300); return; }
   const b = e.target.closest("[data-guide]"); if (!b) return;
   S.meta.guia = S.meta.guia || {};
   const g = b.dataset.guide;
@@ -1402,12 +1526,12 @@ $("#dlist").addEventListener("toggle", e => { if (e.target.matches && e.target.m
 /* ---------- eventos ---------- */
 function setView(v){
   view = v;
-  const tab = v === "mes" || v === "revisao" ? "semana" : v === "casal" ? "inicio" : v;
+  const tab = v === "mes" || v === "revisao" ? "semana" : v === "casal" ? "inicio" : v === "guia" ? "ajustes" : v;
   document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.v === tab));
   document.querySelectorAll("section[id^=v-]").forEach(s => s.hidden = s.id !== "v-" + view);
   render(); window.scrollTo({top:0});
 }
-document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) { if (b.dataset.v === "hoje") dDay = today0(); setView(b.dataset.v); } });
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) { if (b.dataset.v === "hoje") dDay = today0(); if (b.dataset.v === "ajustes") sub = null; setView(b.dataset.v); } });
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go2]"); if (g) { e.preventDefault(); const v = g.dataset.go2;
     if (v === "backup" || v === "rotina") { sub = v; setView("ajustes"); } else { if (v === "hoje") dDay = today0(); setView(v); } return; }
@@ -1460,25 +1584,23 @@ $("#gedit").addEventListener("change", e => {
 $("#gedit").addEventListener("click", e => { const b = e.target.closest("[data-gd]"); if (!b) return; withUndo("Meta removida", () => S.config.metas.splice(+b.dataset.gd,1)); persist(); render(); });
 $("#gadd").onclick = () => { S.config.metas.push({nome:"Nova meta", alvo:1}); persist(); render(); };
 $("#limiar").onchange = e => { S.config.limiar = Math.min(100, Math.max(10, +e.target.value || 80)); persist(); render(); };
-$("#asub").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) { sub = b.dataset.a; render(); } });
-$("#eday").addEventListener("click", e => { const b = e.target.closest("[data-ed]"); if (b) { eDay = +b.dataset.ed; render(); } });
-$("#elist").addEventListener("change", e => {
-  const t = e.target, f = t.dataset.f; if (!f) return;
-  const b = S.config.semana[eDay][+t.dataset.i];
-  if (f === "meta") { delete b.meta; delete b.livre; if (t.value === "__livre") b.livre = true; else if (t.value) b.meta = t.value; }
-  else if (f === "plano") { const v = t.value.trim(); if (v) b.plano = v; else delete b.plano; }
-  else b[f] = t.value;
-  if (f === "ini" || f === "fim") S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini));
-  cfgChanged();
-});
+$("#v-ajustes").addEventListener("click", e => { const b = e.target.closest(".aitem[data-a]"); if (b) { sub = b.dataset.a; render(); window.scrollTo({ top: 0 }); } });
+$("#aback").onclick = () => { sub = null; render(); window.scrollTo({ top: 0 }); };
+$("#eday-sel").onchange = e => { eDay = +e.target.value; render(); };
 $("#elist").addEventListener("click", e => {
   const bl = e.target.closest("[data-bell]");
-  if (bl) { const b = S.config.semana[eDay][+bl.dataset.bell]; b.notif = !b.notif; cfgChanged(); return; }
+  if (bl) {
+    const b = S.config.semana[eDay][+bl.dataset.bell], on = !!b.notif;
+    confirmar(on ? "Desativar aviso?" : "Ativar aviso?", on ? `“${b.titulo}” deixa de avisar às ${b.ini} neste dia da semana.` : `“${b.titulo}” vai avisar às ${b.ini} neste dia da semana.`, on ? "Desativar" : "Ativar", () => { b.notif = !on; cfgChanged(); toast(on ? "Aviso desativado" : "Aviso ativado"); });
+    return;
+  }
+  const ed = e.target.closest("[data-edit]"); if (ed) { editarAtividade(+ed.dataset.edit); return; }
   const d = e.target.closest("[data-del]"); if (!d) return;
-  withUndo("Atividade removida da rotina", () => S.config.semana[eDay].splice(+d.dataset.del,1)); cfgChanged();
+  const i = +d.dataset.del, b = S.config.semana[eDay][i];
+  confirmar("Apagar atividade?", `“${b.titulo}” (${b.ini}) sai da rotina de ${DN[eDay]}.`, "Apagar", () => { withUndo("Atividade apagada", () => S.config.semana[eDay].splice(i, 1)); cfgChanged(); }, true);
 });
-$("#eadd").onclick = () => { S.config.semana[eDay].push({ id: uid(), ini:"12:00", fim:"12:30", titulo:"Nova atividade", cat:"pessoal" }); S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini)); cfgChanged(); };
-$("#ecopy").onclick = () => { const to = +$("#ecopyto").value; S.config.semana[to] = S.config.semana[eDay].map(b => ({ ...clone(b), id: uid() })); cfgChanged(); toast("Copiado para " + DN[to]); };
+$("#eadd").onclick = () => editarAtividade(-1);
+$("#ecopy").onclick = () => { const to = +$("#ecopyto").value; confirmar("Copiar dia?", `As atividades de ${DN[to]} serão substituídas pelas de ${DN[eDay]}.`, "Copiar", () => { withUndo("Copiado para " + DN[to], () => { S.config.semana[to] = S.config.semana[eDay].map(b => ({ ...clone(b), id: uid() })); }); cfgChanged(); }); };
 $("#n-on").onchange = e => { S.config.notif.on = e.target.checked; cfgChanged(); };
 $("#n-min").onchange = e => { S.config.notif.min = +e.target.value; cfgChanged(); };
 $("#n-list").addEventListener("change", e => {
@@ -1505,7 +1627,8 @@ $("#bk-imp").onclick = () => { if (pendingImport) { pendingImport = false; $("#b
 let pendingImport = false;
 $("#bk-file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; $("#bk-imp").textContent = "Importar backup"; if (f) doImport(f); });
 $("#g-nome").onchange = e => { S.config.usuario = e.target.value.trim(); persist(); render(); };
-$("#g-dark").onchange = e => setTheme(e.target.checked ? "dark" : "light");
+$("#g-tema").onchange = e => setTheme(e.target.value);
+$("#g-frases").onchange = e => { S.config.frases = e.target.checked; persist(); render(); toast(e.target.checked ? "Frase do dia ligada" : "Frase do dia desligada"); };
 let resetArm = false;
 $("#g-reset").onclick = e => {
   if (!resetArm) { resetArm = true; e.target.textContent = "Toque de novo para confirmar"; setTimeout(()=>{ resetArm=false; e.target.textContent="Começar do zero"; }, 4000); return; }
@@ -1525,15 +1648,23 @@ function withUndo(msg, fn){
 
 /* tema */
 const root = document.documentElement;
-let pref = null; try { pref = localStorage.getItem("kairoz-tema"); } catch(e) {}
-function applyTheme(){ root.classList.toggle("dk", pref ? pref === "dark" : matchMedia("(prefers-color-scheme: dark)").matches); }
-function setTheme(t){ pref = t; try { localStorage.setItem("kairoz-tema", t); } catch(e) {} applyTheme(); render(); }
+let pref = null;
+try { if (!localStorage.getItem("kairoz-tema-v2")) { localStorage.removeItem("kairoz-tema"); localStorage.setItem("kairoz-tema-v2", "1"); } pref = localStorage.getItem("kairoz-tema"); } catch(e) {}
+const SB = isNative && window.capacitorStatusBar ? capacitorStatusBar.StatusBar : null;
+function applyTheme(){
+  const dk = pref === "dark" || pref === "light" ? pref === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.classList.toggle("dk", dk);
+  const bg = dk ? "#0b0b10" : "#f7f6f2";
+  document.querySelector('meta[name=theme-color]')?.setAttribute("content", bg);
+  if (SB) { SB.setStyle({ style: dk ? "DARK" : "LIGHT" }).catch(() => {}); SB.setBackgroundColor({ color: bg }).catch(() => {}); }
+}
+function setTheme(t){ pref = t === "auto" ? null : t; try { if (pref) localStorage.setItem("kairoz-tema", pref); else localStorage.removeItem("kairoz-tema"); } catch(e) {} applyTheme(); render(); }
 applyTheme();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 $("#theme").onclick = () => setTheme(root.classList.contains("dk") ? "light" : "dark");
 new ResizeObserver(() => { if (view === "registros" && S && S.config) drawRgCharts(); }).observe(document.body);
 setInterval(() => { if ((view === "hoje" || view === "inicio") && !document.hidden && S && S.config) render(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { showQuote(); render(); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { render(); setTimeout(abertura, 400); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
 
 /* versão */
 (async () => {
@@ -1543,13 +1674,13 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S 
   $("#g-ver").textContent = "Kairoz · versão " + v; $("#g-diag").textContent = diag;
 })();
 /* início */
-showQuote();
+window.kzS = () => S;
 (async () => {
   await load();
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
   S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migrateRegistros(); persist(true);
-  render(); initNotif(); checkUpdate(); casalInit();
+  render(); initNotif(); checkUpdate(); casalInit(); setTimeout(abertura, 700);
 })();
 
 /* ---------- casal: conta, convite, dia compartilhado e tarefas ---------- */

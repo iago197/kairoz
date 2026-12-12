@@ -16,6 +16,7 @@
     "@capacitor/push-notifications": "^7.0.7",
     "@capacitor/share": "^7.0.0",
     "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.6",
     "firebase": "^11.10.0",
     "jspdf": "^2.5.2"
   },
