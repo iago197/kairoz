@@ -4,7 +4,8 @@
   "private": true,
   "description": "Kairoz — rotina, metas e foco",
   "scripts": {
-    "sync": "cap sync android"
+    "sync": "cap sync android",
+    "postinstall": "node scripts/patch-notif.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

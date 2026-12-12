@@ -26,7 +26,7 @@ jobs:
           cache: gradle
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci && node scripts/patch-notif.js
 
       - name: Copiar o app para o Android
         run: npx cap sync android

@@ -710,12 +710,12 @@ function streakInfo(){
   return { n, folgaUsada: todayOk ? 0 : recentMisses, todayOk };
 }
 function streak(){ return streakInfo().n; }
-function setMark(d, id, on){
+function setMark(d, id, on, at){
   const k = key(d), mk = k.slice(0,7);
   S.months[mk] = S.months[mk] || { c: {} };
   S.months[mk].t = S.months[mk].t || {};
   const arr = new Set(S.months[mk].c[k] || []);
-  if (on) { arr.add(id); (S.months[mk].t[k] = S.months[mk].t[k] || {})[id] = new Date().toISOString(); }
+  if (on) { arr.add(id); (S.months[mk].t[k] = S.months[mk].t[k] || {})[id] = at || new Date().toISOString(); }
   else { arr.delete(id); if (S.months[mk].t[k]) delete S.months[mk].t[k][id]; }
   S.months[mk].c[k] = [...arr];
 }
@@ -749,7 +749,7 @@ async function doSchedule(){
       for (const b of itemsFor(d)) {
         if (!b.notif || feitos.has(b.id)) continue;
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini) - N.min);
-        const extra = { k, id: b.id, tipo: "tarefa" };
+        const extra = { k, id: b.id, tipo: "tarefa", c: counts(b) ? 1 : 0, pq: nid("p|" + k + "|" + b.id) };
         if (at > agora) { list.push({ id: nid("t|" + k + "|" + b.id), title: title(b), body: (b.plano ? "Plano: " + b.plano + " · " : "") + hora(b), channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at, allowWhileIdle: true } }); ultimo = d; }
         if (b.meta && b.ini !== b.fim) {
           const q = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.fim) + 30);
@@ -790,6 +790,17 @@ async function initNotif(){
 
 /* ---------- widget da tela inicial ---------- */
 const KW = isNative && CX && CX.registerPlugin ? CX.registerPlugin("KairozWidget") : null;
+/* marcações feitas pelo botão "Feito" da notificação, sem abrir o app */
+async function aplicarPendentes(){
+  if (!KW || !S || !S.config) return;
+  try {
+    const r = await KW.pendentes(), fila = JSON.parse((r && r.fila) || "[]");
+    let n = 0;
+    for (const x of fila) { if (!x.k || !x.id) continue; const d = parse(x.k); if (!doneSet(d).has(x.id)) { setMark(d, x.id, true, x.at); n++; } }
+    if (n) { persist(true); reschedule(); render(); }
+  } catch(e) {}
+}
+if (KW) { try { Promise.resolve(KW.addListener("acao", () => aplicarPendentes())).catch(() => {}); } catch(e) {} }
 let widT = null;
 function syncWidget(){
   if (!KW || !S || !S.config) return;
@@ -1664,7 +1675,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyThe
 $("#theme").onclick = () => setTheme(root.classList.contains("dk") ? "light" : "dark");
 new ResizeObserver(() => { if (view === "registros" && S && S.config) drawRgCharts(); }).observe(document.body);
 setInterval(() => { if ((view === "hoje" || view === "inicio") && !document.hidden && S && S.config) render(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { render(); setTimeout(abertura, 400); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { aplicarPendentes(); render(); setTimeout(abertura, 400); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
 
 /* versão */
 (async () => {
@@ -1680,7 +1691,7 @@ window.kzS = () => S;
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
   S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migrateRegistros(); persist(true);
-  render(); initNotif(); checkUpdate(); casalInit(); setTimeout(abertura, 700);
+  render(); aplicarPendentes(); initNotif(); checkUpdate(); casalInit(); setTimeout(abertura, 700);
 })();
 
 /* ---------- casal: conta, convite, dia compartilhado e tarefas ---------- */

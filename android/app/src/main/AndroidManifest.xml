@@ -23,6 +23,7 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name=".AcaoReceiver" android:exported="false" />
         <receiver
             android:name=".KairozWidget"
             android:exported="false">
