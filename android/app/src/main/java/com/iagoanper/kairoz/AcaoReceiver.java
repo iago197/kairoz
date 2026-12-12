@@ -115,8 +115,7 @@ public class AcaoReceiver extends BroadcastReceiver {
                 d.put("folga", 0);
             }
             sp.edit().putString("data", d.toString()).apply();
-            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-            for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, KairozWidget.class))) KairozWidget.updateWidget(ctx, mgr, id);
+            KairozWidget.atualizarTodos(ctx);
         } catch (Exception e) {
             // ignora
         }

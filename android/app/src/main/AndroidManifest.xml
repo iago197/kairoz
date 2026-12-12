@@ -26,6 +26,7 @@
         <receiver android:name=".AcaoReceiver" android:exported="false" />
         <receiver
             android:name=".KairozWidget"
+            android:label="@string/widget_nome"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -33,6 +34,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/kairoz_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".KairozWidgetClaro"
+            android:label="@string/widget_nome_claro"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kairoz_widget_claro_info" />
         </receiver>
 
         <provider

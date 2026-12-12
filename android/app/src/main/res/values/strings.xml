@@ -4,5 +4,8 @@
     <string name="title_activity_main">Kairoz</string>
     <string name="package_name">com.iagoanper.kairoz</string>
     <string name="custom_url_scheme">com.iagoanper.kairoz</string>
-    <string name="widget_desc">Próxima atividade, progresso do dia e sequência</string>
+    <string name="widget_desc">Progresso do dia e sequência · tema escuro</string>
+    <string name="widget_desc_claro">Progresso do dia e sequência · tema claro</string>
+    <string name="widget_nome">Kairoz · escuro</string>
+    <string name="widget_nome_claro">Kairoz · claro</string>
 </resources>

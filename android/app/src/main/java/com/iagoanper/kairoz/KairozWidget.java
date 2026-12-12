@@ -25,7 +25,30 @@ import java.util.Locale;
 
 public class KairozWidget extends AppWidgetProvider {
     static final String PREFS = "KairozWidget";
-    static final int ROXO = 0xFFD36BFF, TRILHA = 0xFF2A2340, VERDE = 0xFF3DFF9A, AMARELO = 0xFFFFD84D, ROSA = 0xFFFF5C8A, LARANJA = 0xFFFFB86B;
+    // paleta: escuro (neon) e claro
+    static class Pal {
+        int roxo, trilha, verde, amarelo, rosa, laranja, laranja2, texto, mut, semFundo, semLetra, vazio; float brilho;
+        static Pal of(boolean claro) {
+            Pal p = new Pal();
+            if (claro) { p.roxo = 0xFF7B5BD6; p.trilha = 0xFFECE9F3; p.verde = 0xFF1F9D5C; p.amarelo = 0xFFD39B00; p.rosa = 0xFFE5487A; p.laranja = 0xFFE07B1F; p.laranja2 = 0xFFC9822F; p.texto = 0xFF1A1A1A; p.mut = 0xFF6B6B70; p.semFundo = 0xFFEEEAF4; p.semLetra = 0xFF8A8794; p.vazio = 0xFFB9B6C4; p.brilho = 0f; }
+            else { p.roxo = 0xFFD36BFF; p.trilha = 0xFF2A2340; p.verde = 0xFF3DFF9A; p.amarelo = 0xFFFFD84D; p.rosa = 0xFFFF5C8A; p.laranja = 0xFFFFB86B; p.laranja2 = 0xFFE6A15C; p.texto = 0xFFFFFFFF; p.mut = 0xFFB8C2D4; p.semFundo = 0xFF221C33; p.semLetra = 0xFF8E89A3; p.vazio = 0xFF6B6680; p.brilho = 12f; }
+            return p;
+        }
+    }
+
+    static boolean ehClaro(AppWidgetManager mgr, int id) {
+        try {
+            android.appwidget.AppWidgetProviderInfo info = mgr.getAppWidgetInfo(id);
+            return info != null && info.provider.getClassName().endsWith("Claro");
+        } catch (Exception e) { return false; }
+    }
+
+    /** Atualiza todos os widgets do Kairoz na tela (escuro e claro). */
+    static void atualizarTodos(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        Class<?>[] tipos = {KairozWidget.class, KairozWidgetClaro.class};
+        for (Class<?> c : tipos) for (int id : mgr.getAppWidgetIds(new android.content.ComponentName(ctx, c))) updateWidget(ctx, mgr, id);
+    }
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -37,14 +60,14 @@ public class KairozWidget extends AppWidgetProvider {
         updateWidget(ctx, mgr, id);
     }
 
-    static int corPct(int pct, int lim) {
-        if (pct < 0) return 0xFF6B6680;
-        if (pct >= lim) return VERDE;
-        if (pct >= 50) return AMARELO;
-        return ROSA;
+    static int corPct(Pal P, int pct, int lim) {
+        if (pct < 0) return P.vazio;
+        if (pct >= lim) return P.verde;
+        if (pct >= 50) return P.amarelo;
+        return P.rosa;
     }
 
-    static Bitmap anel(int pct, int lim) {
+    static Bitmap anel(Pal P, int pct, int lim) {
         int s = 360;
         Bitmap bm = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
@@ -54,17 +77,17 @@ public class KairozWidget extends AppWidgetProvider {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(sw);
         p.setStrokeCap(Paint.Cap.ROUND);
-        p.setColor(TRILHA);
+        p.setColor(P.trilha);
         c.drawArc(r, 0, 360, false, p);
         if (pct > 0) {
-            int cor = corPct(pct, lim);
+            int cor = corPct(P, pct, lim);
             float ang = Math.max(4f, Math.min(360f, pct * 3.6f));
-            SweepGradient g = new SweepGradient(s / 2f, s / 2f, new int[]{ROXO, cor, cor}, new float[]{0f, Math.min(0.99f, ang / 360f), 1f});
+            SweepGradient g = new SweepGradient(s / 2f, s / 2f, new int[]{P.roxo, cor, cor}, new float[]{0f, Math.min(0.99f, ang / 360f), 1f});
             Matrix mx = new Matrix();
             mx.setRotate(-90, s / 2f, s / 2f);
             g.setLocalMatrix(mx);
             p.setShader(g);
-            p.setShadowLayer(12f, 0, 0, cor);
+            if (P.brilho > 0) p.setShadowLayer(P.brilho, 0, 0, cor);
             c.drawArc(r, -90, ang, false, p);
             p.setShader(null);
             p.clearShadowLayer();
@@ -78,7 +101,7 @@ public class KairozWidget extends AppWidgetProvider {
         return bm;
     }
 
-    static Bitmap semana(JSONArray sem, int hoje, int lim) {
+    static Bitmap semana(Pal P, JSONArray sem, int hoje, int lim) {
         int w = 700, h = 230;
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
@@ -91,25 +114,27 @@ public class KairozWidget extends AppWidgetProvider {
             float cx = col * i + col / 2f;
             int v = sem != null ? sem.optInt(i, -1) : -1;
             p.setStyle(Paint.Style.FILL);
-            p.setColor(0xFF221C33);
+            p.setColor(P.semFundo);
             c.drawRoundRect(new RectF(cx - bw / 2, top, cx + bw / 2, base), 23, 23, p);
             if (v > 0) {
                 float hh = Math.max(bw, (base - top) * v / 100f);
-                int cor = corPct(v, lim);
+                int cor = corPct(P, v, lim);
                 p.setColor(cor);
-                p.setShadowLayer(8f, 0, 0, cor);
+                if (P.brilho > 0) p.setShadowLayer(8f, 0, 0, cor);
                 c.drawRoundRect(new RectF(cx - bw / 2, base - hh, cx + bw / 2, base), 23, 23, p);
                 p.clearShadowLayer();
             }
             p.setTypeface(Typeface.create(Typeface.DEFAULT, i == hoje ? Typeface.BOLD : Typeface.NORMAL));
-            p.setColor(i == hoje ? ROXO : 0xFF8E89A3);
+            p.setColor(i == hoje ? P.roxo : P.semLetra);
             c.drawText(L[i], cx, h - 14, p);
         }
         return bm;
     }
 
     static void updateWidget(Context ctx, AppWidgetManager mgr, int id) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.kairoz_widget);
+        boolean claro = ehClaro(mgr, id);
+        Pal P = Pal.of(claro);
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), claro ? R.layout.kairoz_widget_claro : R.layout.kairoz_widget);
         Bundle o = mgr.getAppWidgetOptions(id);
         int wDp = o != null ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) : 250;
         int hDp = o != null ? o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110) : 110;
@@ -146,10 +171,9 @@ public class KairozWidget extends AppWidgetProvider {
             // mantém o padrão
         }
 
-        int cor = corPct(pct, lim);
-        v.setImageViewBitmap(R.id.w_ring, anel(Math.max(pct, 0), lim));
+        v.setImageViewBitmap(R.id.w_ring, anel(P, Math.max(pct, 0), lim));
         v.setTextViewText(R.id.w_pct, pct < 0 ? "–" : pct + "%");
-        v.setTextColor(R.id.w_pct, pct < 0 ? Color.WHITE : (pct >= lim ? VERDE : Color.WHITE));
+        v.setTextColor(R.id.w_pct, pct >= 0 && pct >= lim ? P.verde : P.texto);
         int ringDp = compacto ? Math.min(wDp, hDp - 34) : Math.min(hDp - 24, (int) (wDp * 0.42f));
         float pctSp = Math.max(16f, Math.min(40f, ringDp * 0.24f));
         v.setTextViewTextSize(R.id.w_pct, TypedValue.COMPLEX_UNIT_SP, pctSp);
@@ -162,7 +186,8 @@ public class KairozWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.w_info, compacto ? View.GONE : View.VISIBLE);
         v.setTextViewText(R.id.w_flame, flame);
         v.setTextViewText(R.id.w_seq, String.valueOf(seq));
-        v.setTextColor(R.id.w_seq, ok ? LARANJA : 0xFFE6A15C);
+        v.setTextColor(R.id.w_seq, ok ? P.laranja : P.laranja2);
+        v.setTextColor(R.id.w_seqmini, P.laranja);
         v.setTextViewText(R.id.w_seqlbl, seq == 1 ? "dia\nseguido" : "dias\nseguidos");
 
         String status;
@@ -174,11 +199,11 @@ public class KairozWidget extends AppWidgetProvider {
             status = "Faltam " + falta + (falta == 1 ? " para a meta" : " para a meta") + (folga == 2 ? " · último dia" : "");
         }
         v.setTextViewText(R.id.w_status, status);
-        v.setTextColor(R.id.w_status, ok ? VERDE : (folga == 2 ? ROSA : 0xFFB8C2D4));
+        v.setTextColor(R.id.w_status, ok ? P.verde : (folga == 2 ? P.rosa : P.mut));
         v.setViewVisibility(R.id.w_head, hDp >= 95 ? View.VISIBLE : View.GONE);
 
         if (alto) {
-            v.setImageViewBitmap(R.id.w_week, semana(sem, hoje, lim));
+            v.setImageViewBitmap(R.id.w_week, semana(P, sem, hoje, lim));
             v.setViewVisibility(R.id.w_week, View.VISIBLE);
         } else {
             v.setViewVisibility(R.id.w_week, View.GONE);

@@ -34,11 +34,7 @@ public class KairozWidgetPlugin extends Plugin {
         if (data != null) {
             ctx.getSharedPreferences(KairozWidget.PREFS, Context.MODE_PRIVATE).edit().putString("data", data).apply();
         }
-        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, KairozWidget.class));
-        for (int id : ids) {
-            KairozWidget.updateWidget(ctx, mgr, id);
-        }
+        KairozWidget.atualizarTodos(ctx);
         call.resolve();
     }
 
