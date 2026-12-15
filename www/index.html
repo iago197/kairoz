@@ -148,7 +148,8 @@ section[hidden]{display:none}
 .frow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) 44px;gap:6px;margin-bottom:6px}
 @media(max-width:520px){.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.frow input[data-k=nome]{grid-column:1/-1}}
 summary{list-style-position:inside}
-.item.ro{cursor:default}.btn.ghost.danger{color:#e5484d}
+.item.ro{cursor:default}
+#dlist .item{padding:0;gap:0;grid-template-columns:1fr 60px}#dlist .item .ia{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:8px 0 8px 10px;background:none;border:0;color:inherit;text-align:left;font:inherit;min-height:56px}#dlist .item .chkb{display:grid;place-items:center;align-self:stretch;background:none;border:0;padding:0;min-height:56px;border-left:1px dashed var(--ba)}#dlist .item .chk{justify-self:center}.btn.ghost.danger{color:#e5484d}
 .shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .shortcuts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px;min-height:84px}
 .shortcuts i{font-style:normal;font-size:22px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--ia);border:1px solid var(--ba);color:var(--acc)}
@@ -290,7 +291,7 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
   <div class="shortcuts">
     <button data-go2="hoje"><i>☑</i>Rotina de hoje</button>
     <button data-go2="semana"><i>▤</i>Semana</button>
-    <button data-go2="mes"><i>▦</i>Mês</button>
+    <button data-go2="casal"><i>👥</i>Compartilhado</button>
     <button data-go2="registros"><i>✎</i>Registrar</button>
     <button data-go2="metas"><i>◎</i>Metas</button>
     <button data-go2="rotina"><i>⚙</i>Editar rotina</button>
@@ -741,7 +742,7 @@ async function doSchedule(){
     if (old.length) await LN.cancel({ notifications: old.map(n => ({ id: n.id })) });
     const N = S.config.notif || { on: true, min: 10 };
     if (!N.on) { setNStatus(); return; }
-    if (!(N.min > 0) && !N.hora) { setNStatus("Nenhum aviso: escolha avisar antes ou na hora."); return; }
+    if (!(N.min > 0) && !N.hora && !S.config.semana.some(d => d.some(b => b.notif && (b.avMin > 0 || b.avHora)))) { setNStatus("Nenhum aviso: escolha avisar antes ou na hora."); return; }
     const perm = await LN.checkPermissions();
     if (perm.display !== "granted") { const r = await LN.requestPermissions(); if (r.display !== "granted") { setNStatus("Permissão de notificação negada. Libere nas configurações do Android."); return; } }
     const list = []; const agora = new Date(), t0 = today0();
@@ -753,13 +754,14 @@ async function doSchedule(){
       const d = addDays(t0, i), k = key(d), feitos = doneSet(d);
       for (const b of itemsFor(d)) {
         if (!b.notif || feitos.has(b.id)) continue;
+        const bMin = b.avMin !== undefined ? b.avMin : (N.min || 0), bHora = b.avHora !== undefined ? b.avHora : !!N.hora;
         const tid = nid("t|" + k + "|" + b.id), hid = nid("h|" + k + "|" + b.id);
         const extra = { k, id: b.id, tipo: "tarefa", c: counts(b) ? 1 : 0, pq: nid("p|" + k + "|" + b.id), tq: tid, hq: hid };
         const body = (b.plano ? "Plano: " + b.plano + " · " : "") + hora(b);
-        const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini) - N.min);
-        if (antes && at > agora) { list.push({ id: tid, title: `Em ${mtxt}: ${b.titulo}`, body, channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at, allowWhileIdle: true } }); ultimo = d; }
+        const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini) - bMin);
+        if (bMin > 0 && at > agora) { list.push({ id: tid, title: `Em ${bMin >= 60 ? "1 hora" : bMin + " min"}: ${b.titulo}`, body, channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at, allowWhileIdle: true } }); ultimo = d; }
         const ah = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini));
-        if (naHora && ah > agora) { list.push({ id: hid, title: `Agora: ${b.titulo}`, body, channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at: ah, allowWhileIdle: true } }); ultimo = d; }
+        if (bHora && ah > agora) { list.push({ id: hid, title: `Agora: ${b.titulo}`, body, channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at: ah, allowWhileIdle: true } }); ultimo = d; }
         if (b.meta && b.ini !== b.fim) {
           const q = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.fim) + 30);
           if (q > agora) list.push({ id: nid("p|" + k + "|" + b.id), title: `Conseguiu fazer ${b.titulo}?`, body: "Marque aqui para manter suas metas em dia.", channelId: "rotina", actionTypeId: "PERGUNTA", extra: { ...extra, tipo: "pergunta" }, schedule: { at: q, allowWhileIdle: true } });
@@ -1052,8 +1054,9 @@ function renderHoje(){
     const isNow = isToday && b.ini <= hm && hm < (b.fim > b.ini ? b.fim : b.ini);
     const hora = b.ini === b.fim ? esc(b.ini) : esc(b.ini) + `<small>até ${esc(b.fim)}</small>`;
     const subt = [b.pontual ? "só neste dia" : "", b.autor ? "por " + b.autor : "", b.plano ? "plano: " + b.plano : "", b.meta ? "meta: " + b.meta : "", b.livre ? "tempo livre" : "", b.opcional ? "opcional" : "", b.notif && S.config.notif.on ? "🔔" : ""].filter(Boolean).join(" · ");
-    return `<button class="item${idx%2?" b":""}${done?" done":""}${isNow?" now":""}${b.livre?" free":""}" data-id="${esc(b.id)}" aria-pressed="${done}">
-      <span class="t">${hora}</span><span class="n">${esc(b.titulo)}${subt?`<em>${esc(subt)}</em>`:""}</span><span class="chk"></span></button>`;
+    return `<div class="item${idx%2?" b":""}${done?" done":""}${isNow?" now":""}${b.livre?" free":""}" data-id="${esc(b.id)}">
+      <button class="ia" data-info="${esc(b.id)}" aria-label="Detalhes de ${esc(b.titulo)}"><span class="t">${hora}</span><span class="n">${esc(b.titulo)}${subt?`<em>${esc(subt)}</em>`:""}</span></button>
+      <button class="chkb" data-chk="${esc(b.id)}" aria-pressed="${done}" aria-label="${done ? "Desmarcar" : "Marcar como feita"}: ${esc(b.titulo)}"><span class="chk"></span></button></div>`;
   };
   if (dEdit) renderDayEditor();
   else if (!s.items.length) $("#dlist").innerHTML = '<p class="mut">Nada programado.</p>';
@@ -1384,8 +1387,9 @@ function conflitos(lista, x){
 function abrirAtividade(o, rascunho){
   // o = { lista, idx, pontual, onSave(novo), quando }
   const novo = o.idx < 0, orig = novo ? null : o.lista[o.idx];
-  const b = rascunho || (novo ? { ini: "", fim: "", titulo: "", cat: "pessoal" } : { ...orig });
-  const metas = S.config.metas.map(g => g.nome), mv = b.livre ? "__livre" : (b.meta || "");
+  const b = rascunho || (novo ? { ini: "", fim: "", titulo: "", notif: true } : { ...orig });
+  const N = S.config.notif, avMin = b.avMin !== undefined ? b.avMin : (N.min || 0), avHora = b.avHora !== undefined ? b.avHora : !!N.hora;
+  const minOpts = [[0,"não avisar antes"],[5,"5 min antes"],[10,"10 min antes"],[15,"15 min antes"],[30,"30 min antes"],[60,"1 hora antes"]];
   const dur0 = b.ini && b.fim ? Math.max(0, toMin(b.fim) - toMin(b.ini)) : 30;
   const durOpts = d => { const L = DURS.includes(d) || d === 0 ? DURS : [...DURS, d].sort((x,y)=>x-y); return `<option value="0"${d===0?" selected":""}>sem duração</option>` + L.map(m => `<option value="${m}"${m===d?" selected":""}>${durTxt(m)}</option>`).join(""); };
   modal({ title: novo ? "Nova atividade" : "Editar atividade", html: `
@@ -1393,21 +1397,27 @@ function abrirAtividade(o, rascunho){
     <label>Atividade<input id="ea-t" value="${esc(b.titulo)}" maxlength="60" placeholder="ex.: Academia"></label>
     <div class="form"><label>Início<input type="time" id="ea-i" value="${esc(b.ini)}"></label><label>Fim<input type="time" id="ea-f" value="${esc(b.fim)}"></label></div>
     <label>Duração<select id="ea-d">${durOpts(dur0)}</select></label>
-    <label>Categoria<select id="ea-c">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===b.cat?" selected":""}>${esc(v.nome)}</option>`).join("")}</select></label>
-    <label>Conta para<select id="ea-m">${["",...metas,"__livre"].map(m=>`<option value="${esc(m)}"${m===mv?" selected":""}>${m===""?"sem meta":m==="__livre"?"tempo livre (não conta)":"meta: "+esc(m)}</option>`).join("")}</select></label>
+    <label class="switch" style="margin-top:12px">Notificar esta atividade<input type="checkbox" id="ea-n"${b.notif ? " checked" : ""}></label>
+    <div id="ea-nbox"${b.notif ? "" : " hidden"}>
+      <label class="switch">Avisar antes<select id="ea-na" style="width:auto">${minOpts.map(([v,t])=>`<option value="${v}"${v===avMin?" selected":""}>${t}</option>`).join("")}</select></label>
+      <label class="switch">Avisar na hora de começar<input type="checkbox" id="ea-nh"${avHora ? " checked" : ""}></label>
+    </div>
     <label>Plano (opcional)<input id="ea-p" value="${esc(b.plano || "")}" placeholder="ex.: se der 13h45, visto a roupa do treino"></label>
     <div class="err" id="ea-err"></div>`,
     buttons: [{ t: "Cancelar", cls: "ghost" }, { t: "Salvar", fn: () => {
       const t = $("#ea-t").value.trim(), ini = $("#ea-i").value, fim = $("#ea-f").value || ini;
       const err = !t ? "Dê um nome à atividade." : !ini ? "Escolha o horário de início." : fim < ini ? "O fim precisa ser depois do início." : "";
       $("#ea-err").textContent = err; if (err) return false;
-      const d = { ...b, titulo: t, ini, fim, cat: $("#ea-c").value };
-      delete d.meta; delete d.livre; const m = $("#ea-m").value; if (m === "__livre") d.livre = true; else if (m) d.meta = m;
+      const d = { ...b, titulo: t, ini, fim, notif: $("#ea-n").checked };
+      const am = +$("#ea-na").value, ah = $("#ea-nh").checked;
+      if (d.notif && !am && !ah) { $("#ea-err").textContent = "Escolha avisar antes, na hora ou desligue a notificação."; return false; }
+      if (am !== (N.min || 0)) d.avMin = am; else delete d.avMin;
+      if (ah !== !!N.hora) d.avHora = ah; else delete d.avHora;
       const pl = $("#ea-p").value.trim(); if (pl) d.plano = pl; else delete d.plano;
       const salvar = () => {
         let x;
-        if (novo) { x = { id: uid(), notif: true, ...d }; if (o.pontual) x.pontual = true; o.lista.push(x); }
-        else { x = orig; Object.keys(x).forEach(k => { if (!["id","notif","pontual","autor","opcional"].includes(k)) delete x[k]; }); Object.assign(x, d, { id: orig.id }); }
+        if (novo) { x = { id: uid(), cat: "pessoal", ...d }; if (o.pontual) x.pontual = true; o.lista.push(x); }
+        else { x = orig; ["avMin","avHora","plano"].forEach(k => delete x[k]); Object.assign(x, d, { id: orig.id }); }
         o.lista.sort((p,q) => p.ini.localeCompare(q.ini));
         o.onSave(novo); toast(novo ? "Atividade adicionada" : "Atividade salva");
       };
@@ -1424,6 +1434,7 @@ function abrirAtividade(o, rascunho){
       const porDur = () => { if (!I.value) return; const dm = +D.value; F.value = toMin(I.value) + dm >= 1440 ? "23:59" : toHM(toMin(I.value) + dm); };
       I.onchange = I.oninput = () => { if (!F.value || novo && !F._mexeu) { D.value = D.value || "30"; } porDur(); };
       D.onchange = () => porDur();
+      $("#ea-n").onchange = e => { $("#ea-nbox").hidden = !e.target.checked; };
       F.onchange = F.oninput = () => {
         F._mexeu = true; if (!I.value || !F.value) return;
         const dm = toMin(F.value) - toMin(I.value); if (dm < 0) return;
@@ -1435,6 +1446,20 @@ function abrirAtividade(o, rascunho){
 }
 function editarAtividade(i){
   abrirAtividade({ lista: S.config.semana[eDay], idx: i, quando: "Rotina de " + DN[eDay], onSave: () => cfgChanged() });
+}
+function infoAtividade(id){
+  const b = itemsFor(dDay).find(z => z.id === id); if (!b) return;
+  const done = doneSet(dDay).has(id), N = S.config.notif;
+  const dm = b.fim && b.fim > b.ini ? toMin(b.fim) - toMin(b.ini) : 0;
+  const bMin = b.avMin !== undefined ? b.avMin : (N.min || 0), bHora = b.avHora !== undefined ? b.avHora : !!N.hora;
+  const aviso = !N.on || !b.notif ? "desligado" : [bMin > 0 ? (bMin >= 60 ? "1 hora" : bMin + " min") + " antes" : "", bHora ? "na hora" : ""].filter(Boolean).join(" e ") || "desligado";
+  const linha = (k, v) => v ? `<div class="nx"><span>${k}</span><b>${esc(v)}</b></div>` : "";
+  const naRotina = !b.pontual && S.config.semana[dDay.getDay()].some(z => z.id === id);
+  const bts = [{ t: "Fechar", cls: "ghost" }, { t: naRotina ? "Editar só neste dia" : "Editar", cls: naRotina ? "ghost" : "", fn: () => { setTimeout(() => editarNoDia(id), 0); } }];
+  if (naRotina) bts.push({ t: "Editar na rotina", fn: () => { setTimeout(() => { eDay = dDay.getDay(); const L = S.config.semana[eDay]; abrirAtividade({ lista: L, idx: L.findIndex(z => z.id === id), quando: "Rotina de " + DN[eDay] + " (todas as semanas)", onSave: () => cfgChanged() }); }, 0); } });
+  modal({ title: b.titulo, html: `<p class="mut" style="margin:-4px 0 10px;font-size:13px">${esc(DN[dDay.getDay()] + ", " + dDay.getDate() + " de " + MN[dDay.getMonth()])}${b.pontual ? " · só neste dia" : ""}</p>` +
+    linha("Horário", b.ini + (b.fim && b.fim !== b.ini ? " – " + b.fim : "")) + linha("Duração", dm ? durTxt(dm) : "") + linha("Aviso", aviso) +
+    linha("Plano", b.plano || "") + linha("Adicionada por", b.autor || "") + linha("Situação", done ? "feita ✓" : "a fazer"), buttons: bts });
 }
 function editarNoDia(id){
   const L = dayList(dDay), i = id ? L.findIndex(z => z.id === id) : -1;
@@ -1601,7 +1626,8 @@ document.addEventListener("click", e => {
 });
 function goDay(k){ dDay = parse(k); dEdit = false; setView("hoje"); }
 $("#dlist").addEventListener("click", e => {
-  const b = e.target.closest(".item"); if (b) { toggle(dDay, b.dataset.id); return; }
+  const ck = e.target.closest("[data-chk]"); if (ck) { toggle(dDay, ck.dataset.chk); return; }
+  const inf = e.target.closest("[data-info]"); if (inf) { infoAtividade(inf.dataset.info); return; }
   const t = e.target;
   const bell = t.closest("[data-dbell]");
   if (bell) {
