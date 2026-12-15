@@ -970,8 +970,20 @@ function modal(o){
 }
 function confirmar(title, text, okT, fn, perigo){ modal({ title, html: `<p class="mut" style="margin:0">${esc(text)}</p>`, buttons: [{ t: "Cancelar", cls: "ghost" }, { t: okT, cls: perigo ? "danger" : "", fn }] }); }
 /* primeiro contato: avisos; depois, frase do dia */
-function abertura(){
+const APK_URL = "https://github.com/iago197/kairoz/releases/latest/download/Kairoz.apk";
+let updAvisado = false, saiuEm = 0;
+function abrirLink(u){ const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); }
+async function abertura(){
   if (!S || !S.config || !$("#modal").hidden) return;
+  await checkUpdate();
+  if (!$("#modal").hidden) return;
+  if (novaVersao && !updAvisado) {
+    updAvisado = true;
+    modal({ title: "Nova versão do Kairoz", html: `<div class="qic" aria-hidden="true">⬆️</div><p class="mut" style="margin:0">A versão 1.${novaVersao} já está disponível, com melhorias e correções. Seus dados continuam no celular ao atualizar.</p>`,
+      dismiss: false,
+      buttons: [{ t: "Atualizar mais tarde", cls: "ghost", fn: () => { setTimeout(abertura, 300); } }, { t: "Atualizar agora", fn: () => { abrirLink(APK_URL); toast("Baixando a nova versão. Abra o arquivo para instalar."); } }] });
+    return;
+  }
   if (!S.meta.guiaOk && Date.now() >= (S.meta.guiaAte || 0)) {
     modal({ title: "Habilite as notificações", html: `<div class="qic" aria-hidden="true">🔔</div><p class="mut" style="margin:0">Para o Kairoz avisar na hora de cada atividade, faça uma configuração rápida no seu celular. Leva 1 minuto.</p>`,
       dismiss: false,
@@ -1553,14 +1565,18 @@ let novaVersao = 0;
 async function checkUpdate(){
   if (!isNative || !window.capacitorApp) return;
   try {
-    const hoje = key(today0()); let c = null;
+    let c = null;
     try { c = JSON.parse(localStorage.getItem("kairoz-upd") || "null"); } catch(e) {}
-    let tag = c && c.dia === hoje ? c.tag : null;
+    let tag = c && c.em && Date.now() - c.em < 10 * 60000 ? c.tag : null;
     if (!tag) {
-      const r = await fetch("https://api.github.com/repos/iago197/kairoz/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
-      if (!r.ok) return;
-      tag = (await r.json()).tag_name || "";
-      try { localStorage.setItem("kairoz-upd", JSON.stringify({ dia: hoje, tag })); } catch(e) {}
+      try {
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch("https://api.github.com/repos/iago197/kairoz/releases/latest?t=" + Date.now(), { headers: { Accept: "application/vnd.github+json" }, cache: "no-store", signal: ctl.signal });
+        clearTimeout(to);
+        if (r.ok) { tag = (await r.json()).tag_name || ""; try { localStorage.setItem("kairoz-upd", JSON.stringify({ em: Date.now(), tag })); } catch(e) {} }
+      } catch(e) {}
+      if (!tag && c) tag = c.tag;
+      if (!tag) return;
     }
     const remoto = +String(tag).split(".")[1] || 0, local = +(await capacitorApp.App.getInfo()).build || 0;
     novaVersao = remoto > local ? remoto : 0;
@@ -1764,7 +1780,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyThe
 $("#theme").onclick = () => setTheme(root.classList.contains("dk") ? "light" : "dark");
 new ResizeObserver(() => { if (view === "registros" && S && S.config) drawRgCharts(); }).observe(document.body);
 setInterval(() => { if ((view === "hoje" || view === "inicio") && !document.hidden && S && S.config) render(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.config) { aplicarPendentes(); render(); setTimeout(abertura, 400); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { saiuEm = Date.now(); return; } if (saiuEm && Date.now() - saiuEm > 5 * 60000) updAvisado = false; if (S && S.config) { aplicarPendentes(); render(); setTimeout(abertura, 400); syncWidget(); if (Date.now() - lastSched > 6 * 3600000) reschedule(); } });
 
 /* versão */
 (async () => {
@@ -1780,7 +1796,7 @@ window.kzS = () => S;
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
   S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migNotif(); migrateRegistros(); persist(true);
-  render(); aplicarPendentes(); initNotif(); checkUpdate(); casalInit(); setTimeout(abertura, 700);
+  render(); aplicarPendentes(); initNotif(); casalInit(); setTimeout(abertura, 700);
 })();
 
 /* ---------- casal: conta, convite, dia compartilhado e tarefas ---------- */
