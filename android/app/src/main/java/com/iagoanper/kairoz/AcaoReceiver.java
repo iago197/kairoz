@@ -53,8 +53,11 @@ public class AcaoReceiver extends BroadcastReceiver {
             if (!k.isEmpty() && !id.isEmpty()) {
                 enfileirar(ctx, k, id);
                 atualizarWidget(ctx, k, x.optInt("c", 1) == 1);
-                int pq = x.optInt("pq", 0);
-                if (pq != 0 && pq != nid) cancelarAgendado(ctx, nm, pq);
+                // cancela os outros avisos da mesma atividade (antecipado, na hora e a pergunta)
+                for (String ch : new String[]{"pq", "tq", "hq"}) {
+                    int outro = x.optInt(ch, 0);
+                    if (outro != 0 && outro != nid) cancelarAgendado(ctx, nm, outro);
+                }
                 KairozWidgetPlugin.avisarApp();
             }
         } else if ("adiar".equals(acao)) {

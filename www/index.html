@@ -179,8 +179,8 @@ nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;pa
 nav.tabs button .tic{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background .15s}
 nav.tabs button[aria-selected=true]{color:var(--acc)!important;font-weight:700}
 nav.tabs button[aria-selected=true] .tic{background:var(--ia);box-shadow:var(--ga)}
-nav.tabs button .tlb{max-width:100%;white-space:nowrap}
-nav.tabs button{flex:1 1 0!important}nav.tabs button[data-v=ajustes]{flex-grow:1.45!important}}
+nav.tabs button .tlb{max-width:100%;white-space:nowrap;display:none}
+nav.tabs button{flex:1 1 0!important;transition:flex-grow .2s}nav.tabs button[aria-selected=true]{flex-grow:2.3!important}nav.tabs button[aria-selected=true] .tlb{display:block}}
 @media(min-width:701px){nav.tabs button{display:inline-flex;align-items:center;gap:6px}nav.tabs button svg{width:18px;height:18px}}
 .dayc{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;width:100%;text-align:left;margin-top:16px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 html.dk .dayc{background:linear-gradient(135deg,rgba(192,77,255,.12),rgba(11,11,16,0));border-color:#3a2a55;box-shadow:var(--ga)}
@@ -275,6 +275,7 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
   <button role="tab" data-v="semana"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg></span><span class="tlb">Semana</span></button>
   <button role="tab" data-v="metas"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span class="tlb">Metas</span></button>
   <button role="tab" data-v="registros"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4M2 10h4M2 14h4M2 18h4"/><path d="M21.4 5.6a1 1 0 1 0-3-3l-5 5a2 2 0 0 0-.5.9l-.9 2.9a.5.5 0 0 0 .6.6l2.9-.8a2 2 0 0 0 .9-.5z"/></svg></span><span class="tlb">Registros</span></button>
+  <button role="tab" data-v="casal"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.1c2.8.2 4.8 2.3 5.3 5.4"/></svg></span><span class="tlb">Compartilhado</span></button>
   <button role="tab" data-v="ajustes"><span class="tic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tlb">Configurações</span></button>
 </nav>
 
@@ -288,7 +289,7 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
   <h3 style="margin:20px 0 10px">Atalhos</h3>
   <div class="shortcuts">
     <button data-go2="hoje"><i>☑</i>Rotina de hoje</button>
-    <button data-go2="casal"><i>♥</i>Casal</button>
+    <button data-go2="semana"><i>▤</i>Semana</button>
     <button data-go2="mes"><i>▦</i>Mês</button>
     <button data-go2="registros"><i>✎</i>Registrar</button>
     <button data-go2="metas"><i>◎</i>Metas</button>
@@ -324,23 +325,23 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
 
 
 <section id="v-casal" hidden>
-  <div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:22px;text-transform:none">Casal</h2><button class="btn ghost" data-go2="inicio" style="min-height:36px;padding:6px 12px">Voltar</button></div>
+  <div class="flex" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:22px;text-transform:none">Compartilhado</h2></div>
   <div class="card" id="c-off" hidden><p class="mut">A conexão não carregou. Confira a internet e abra esta tela de novo.</p></div>
   <div class="card" id="c-login" hidden>
     <h3>Entre na sua conta</h3>
-    <p class="note" style="margin-top:2px">A conta serve só para conectar você e a pessoa com quem divide a rotina. Seus dados continuam no celular.</p>
+    <p class="note" style="margin-top:2px">A conta serve só para conectar você a quem vai acompanhar sua rotina: par, amigo, quem mora com você, pais. Seus dados continuam no celular.</p>
     <label>E-mail<input type="email" id="c-email" autocomplete="email"></label>
     <label>Senha<input type="password" id="c-senha" autocomplete="current-password" placeholder="mínimo 6 caracteres"></label>
     <div class="flex" style="margin-top:12px"><button class="btn" id="c-in">Entrar</button><button class="btn ghost" id="c-new">Criar conta</button><button class="btn ghost" id="c-reset">Esqueci a senha</button></div>
     <p class="note" id="c-msg" aria-live="polite"></p>
   </div>
   <div class="card" id="c-par" hidden>
-    <h3>Conectar com quem você divide a rotina</h3>
+    <h3>Compartilhar sua rotina com alguém</h3>
     <p class="note" style="margin-top:2px">Uma pessoa gera o convite e a outra digita o código.</p>
     <div class="flex" style="margin-top:8px"><button class="btn" id="c-gerar">Gerar convite</button></div>
     <div id="c-code" hidden style="margin-top:8px">
       <p class="mut" style="margin:0">Seu código</p><div class="big" id="c-code-v" style="letter-spacing:4px"></div>
-      <p class="note">Peça para a outra pessoa instalar o Kairoz, criar a conta em Início → Casal e digitar este código. Quando ela entrar, esta tela muda sozinha.</p>
+      <p class="note">Peça para a outra pessoa instalar o Kairoz, criar a conta na aba Compartilhado e digitar este código. Quando ela entrar, esta tela muda sozinha.</p>
       <div class="flex"><button class="btn" id="c-code-share">Enviar convite</button><button class="btn ghost" id="c-cancel">Cancelar convite</button></div>
     </div>
     <h3 style="margin-top:20px">Recebeu um código?</h3>
@@ -365,7 +366,7 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
         <div class="card">
           <label class="switch"><span id="c-share-lbl"></span><input type="checkbox" id="c-share"></label>
           <p class="note" id="c-push"></p>
-          <div class="flex" style="margin-top:10px"><button class="btn ghost" id="c-out">Sair da conta</button><button class="btn ghost danger" id="c-undo">Desfazer parceria</button></div>
+          <div class="flex" style="margin-top:10px"><button class="btn ghost" id="c-out">Sair da conta</button><button class="btn ghost danger" id="c-undo">Desconectar</button></div>
         </div>
       </div>
     </div>
@@ -432,7 +433,7 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
     <div class="amenu">
       <button class="aitem" data-a="rotina"><span class="aic">🗓️</span><span class="atx"><b>Rotina</b><small id="as-rotina">Atividades e horários de cada dia</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="notif"><span class="aic">🔔</span><span class="atx"><b>Notificações</b><small id="as-notif">Avisos, antecedência e guia de configuração</small></span><span class="aar">›</span></button>
-      <button class="aitem" data-go2="casal"><span class="aic">♥️</span><span class="atx"><b>Casal</b><small id="as-casal">Conta e conexão com o seu par</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-go2="casal"><span class="aic">👥</span><span class="atx"><b>Compartilhado</b><small id="as-casal">Compartilhe sua rotina com alguém</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="aparencia"><span class="aic">🎨</span><span class="atx"><b>Aparência</b><small id="as-aparencia">Tema, frase do dia e seu nome</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="backup"><span class="aic">💾</span><span class="atx"><b>Backup</b><small id="as-backup">Salvar e restaurar seus dados</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="pdf"><span class="aic">🖨️</span><span class="atx"><b>Imprimir</b><small id="as-pdf">Rotina da semana em PDF</small></span><span class="aar">›</span></button>
@@ -452,8 +453,10 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
   </div>
   <div class="card" id="a-notif" hidden>
     <label class="switch">Notificações ativadas<input type="checkbox" id="n-on"></label>
-    <label class="switch">Avisar com antecedência de
-      <select id="n-min" style="width:auto"><option value="0">na hora</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></label>
+    <label class="switch">Avisar antes
+      <select id="n-min" style="width:auto"><option value="0">não avisar antes</option><option value="5">5 min antes</option><option value="10">10 min antes</option><option value="15">15 min antes</option><option value="30">30 min antes</option><option value="60">1 hora antes</option></select></label>
+    <label class="switch">Avisar também na hora de começar<input type="checkbox" id="n-hora"></label>
+    <p class="note" style="margin-top:0">Com os dois ligados, chegam dois avisos: um antes e outro na hora.</p>
     <h3 style="margin:18px 0 4px">Quais atividades avisam</h3>
     <p class="note" style="margin-top:0">Vale para a atividade em todos os dias em que ela aparece. Para ajustar um dia específico, use o sino em Configurações → Rotina.</p>
     <div id="n-list"></div>
@@ -626,7 +629,7 @@ const MODELOS = [
     }}
 ];
 function newConfig(semana, metas, extras){
-  return { semana, extras: extras || [], metas, registros: [], limiar: 80, inicio: key(today0()), notif: { on: true, min: 10 }, usuario: "" };
+  return { semana, extras: extras || [], metas, registros: [], limiar: 80, inicio: key(today0()), notif: { on: true, min: 10, hora: true }, usuario: "" };
 }
 function fromWizard(w){
   const semana = [[],[],[],[],[],[],[]];
@@ -738,19 +741,25 @@ async function doSchedule(){
     if (old.length) await LN.cancel({ notifications: old.map(n => ({ id: n.id })) });
     const N = S.config.notif || { on: true, min: 10 };
     if (!N.on) { setNStatus(); return; }
+    if (!(N.min > 0) && !N.hora) { setNStatus("Nenhum aviso: escolha avisar antes ou na hora."); return; }
     const perm = await LN.checkPermissions();
     if (perm.display !== "granted") { const r = await LN.requestPermissions(); if (r.display !== "granted") { setNStatus("Permissão de notificação negada. Libere nas configurações do Android."); return; } }
     const list = []; const agora = new Date(), t0 = today0();
     const hora = b => b.ini === b.fim ? `Às ${b.ini}` : `${b.ini} às ${b.fim}`;
-    const title = b => (N.min ? `Em ${N.min} min: ` : "Agora: ") + b.titulo;
+    const antes = N.min > 0, naHora = !!N.hora;
+    const mtxt = N.min >= 60 ? "1 hora" : N.min + " min";
     let ultimo = null;
     for (let i = 0; i < 45 && list.length < 450; i++) {
       const d = addDays(t0, i), k = key(d), feitos = doneSet(d);
       for (const b of itemsFor(d)) {
         if (!b.notif || feitos.has(b.id)) continue;
+        const tid = nid("t|" + k + "|" + b.id), hid = nid("h|" + k + "|" + b.id);
+        const extra = { k, id: b.id, tipo: "tarefa", c: counts(b) ? 1 : 0, pq: nid("p|" + k + "|" + b.id), tq: tid, hq: hid };
+        const body = (b.plano ? "Plano: " + b.plano + " · " : "") + hora(b);
         const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini) - N.min);
-        const extra = { k, id: b.id, tipo: "tarefa", c: counts(b) ? 1 : 0, pq: nid("p|" + k + "|" + b.id) };
-        if (at > agora) { list.push({ id: nid("t|" + k + "|" + b.id), title: title(b), body: (b.plano ? "Plano: " + b.plano + " · " : "") + hora(b), channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at, allowWhileIdle: true } }); ultimo = d; }
+        if (antes && at > agora) { list.push({ id: tid, title: `Em ${mtxt}: ${b.titulo}`, body, channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at, allowWhileIdle: true } }); ultimo = d; }
+        const ah = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.ini));
+        if (naHora && ah > agora) { list.push({ id: hid, title: `Agora: ${b.titulo}`, body, channelId: "rotina", actionTypeId: "TAREFA", extra, schedule: { at: ah, allowWhileIdle: true } }); ultimo = d; }
         if (b.meta && b.ini !== b.fim) {
           const q = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, toMin(b.fim) + 30);
           if (q > agora) list.push({ id: nid("p|" + k + "|" + b.id), title: `Conseguiu fazer ${b.titulo}?`, body: "Marque aqui para manter suas metas em dia.", channelId: "rotina", actionTypeId: "PERGUNTA", extra: { ...extra, tipo: "pergunta" }, schedule: { at: q, allowWhileIdle: true } });
@@ -763,6 +772,7 @@ async function doSchedule(){
     setNStatus(`${list.length} avisos programados.`);
   } catch (e) { setNStatus("Não foi possível programar os avisos: " + (e && e.message || e)); }
 }
+function migNotif(){ const N = S.config.notif = S.config.notif || { on: true, min: 10 }; if (N.hora === undefined) N.hora = N.min === 0; }
 function setNStatus(t){ const el = $("#n-status"); if (el) el.textContent = t || (S.config.notif.on ? "" : "Notificações desligadas."); }
 async function initNotif(){
   if (!LN) return;
@@ -1019,15 +1029,14 @@ function dayList(d){ // garante a lista personalizada do dia
 }
 function renderDayEditor(){
   const lst = (S.dias && S.dias[key(dDay)]) ? S.dias[key(dDay)].lista.slice().sort((a,b)=>a.ini.localeCompare(b.ini)) : baseItems(dDay);
-  $("#dlist").innerHTML = `<p class="note" style="margin-top:0">As mudanças valem só para este dia. A rotina das outras semanas continua igual.</p>` +
-    (lst.map((b,i)=>`<div class="erow drow${i%2?" b":""}">
-      <input type="time" value="${esc(b.ini)}" data-df="ini" data-id="${esc(b.id)}" aria-label="Início">
-      <input type="time" value="${esc(b.fim)}" data-df="fim" data-id="${esc(b.id)}" aria-label="Fim">
-      <input class="tt" value="${esc(b.titulo)}" data-df="titulo" data-id="${esc(b.id)}" aria-label="Atividade">
-      <button class="bell" data-dbell="${esc(b.id)}" aria-pressed="${!!b.notif}" aria-label="Avisar desta atividade">🔔</button>
-      <button class="iconbtn" data-ddel="${esc(b.id)}" aria-label="Remover só deste dia">✕</button></div>`).join("") || '<p class="mut">Nenhuma atividade neste dia.</p>') +
-    `<div class="flex" style="margin-top:10px"><button class="btn ghost" id="d-add">+ Atividade só neste dia</button><button class="btn ghost" id="d-clear">Esvaziar o dia</button>${S.dias && S.dias[key(dDay)] ? '<button class="btn ghost" id="d-reset">Voltar à rotina padrão</button>' : ""}</div>
-     <div class="flex" style="margin-top:10px"><button class="btn" id="d-done">Concluir edição</button></div>`;
+  $("#dlist").innerHTML = `<p class="note" style="margin-top:0">As mudanças valem só para este dia. A rotina das outras semanas continua igual.</p><div class="elist">` +
+    (lst.map(b => `<div class="erow2">
+      <div class="et"><b>${esc(b.titulo)}</b><span>${esc(b.ini)}${b.fim && b.fim !== b.ini ? " – " + esc(b.fim) : ""}${b.pontual ? " · só neste dia" : ""}${b.autor ? " · por " + esc(b.autor) : ""}</span></div>
+      <button class="ib${b.notif ? " on" : ""}" data-dbell="${esc(b.id)}" aria-label="${b.notif ? "Aviso ligado" : "Aviso desligado"}: ${esc(b.titulo)}">${b.notif ? SVGI.bell : SVGI.bellOff}</button>
+      <button class="ib" data-dedit="${esc(b.id)}" aria-label="Editar ${esc(b.titulo)}">${SVGI.edit}</button>
+      <button class="ib del" data-ddel="${esc(b.id)}" aria-label="Remover ${esc(b.titulo)} deste dia">${SVGI.trash}</button></div>`).join("") || '<p class="mut" style="padding:12px 14px;margin:0">Nenhuma atividade neste dia.</p>') +
+    `</div><div class="flex" style="margin-top:12px"><button class="btn" id="d-add">+ Atividade</button><button class="btn ghost" id="d-clear">Esvaziar o dia</button>${S.dias && S.dias[key(dDay)] ? '<button class="btn ghost" id="d-reset">Voltar à rotina padrão</button>' : ""}</div>
+     <div class="flex" style="margin-top:10px"><button class="btn ghost" id="d-done">Concluir edição</button></div>`;
 }
 function renderHoje(){
   const t = today0(), isToday = key(dDay) === key(t);
@@ -1327,7 +1336,7 @@ function renderAjustes(){
   if (!grp) {
     const bk = bkAtrasado(), sm = $("#as-backup");
     sm.textContent = bk ? "Faz mais de uma semana desde o último backup" : "Salvar e restaurar seus dados"; sm.classList.toggle("warn", bk);
-    $("#as-casal").textContent = typeof C !== "undefined" && C.casal ? "Conectado com " + (C.parNome || "seu par") : "Conta e conexão com o seu par";
+    $("#as-casal").textContent = typeof C !== "undefined" && C.casal ? "Conectado com " + (C.parNome || "alguém") : "Compartilhe sua rotina com alguém";
     $("#as-aparencia").textContent = "Tema " + ({ auto: "automático", light: "claro", dark: "escuro" })[pref || "auto"] + " · frase do dia " + (S.config.frases === false ? "desligada" : "ligada");
     return;
   }
@@ -1345,7 +1354,8 @@ function renderAjustes(){
   }
   if (grp === "notif") {
     const N = S.config.notif;
-    $("#n-on").checked = !!N.on; $("#n-min").value = String(N.min);
+    $("#n-on").checked = !!N.on; $("#n-min").value = String(N.min || 0); $("#n-hora").checked = !!N.hora;
+    $("#n-min").disabled = $("#n-hora").disabled = !N.on;
     const titles = {};
     S.config.semana.forEach(day => day.forEach(b => { if (b.titulo === "Dormir") return; (titles[b.titulo] = titles[b.titulo] || []).push(b); }));
     (S.config.extras || []).forEach(b => (titles[b.titulo] = titles[b.titulo] || []).push(b));
@@ -1364,13 +1374,25 @@ function renderAjustes(){
   }
   if (grp === "aparencia") { $("#g-nome").value = S.config.usuario || ""; $("#g-tema").value = pref || "auto"; $("#g-frases").checked = S.config.frases !== false; }
 }
-/* editar uma atividade da rotina */
-function editarAtividade(i){
-  const novo = i < 0, b = novo ? { ini: "12:00", fim: "12:30", titulo: "", cat: "pessoal" } : S.config.semana[eDay][i];
+/* editar atividade: serve para a rotina e para um dia específico */
+const DURS = [5,10,15,20,25,30,45,60,75,90,105,120,180,240,300,360,420,480,540,600,660,720];
+const durTxt = m => m < 60 ? m + " min" : (m % 60 ? Math.floor(m/60) + "h" + pad(m % 60) : (m/60) + (m === 60 ? " hora" : " horas"));
+function conflitos(lista, x){
+  const a1 = toMin(x.ini), a2 = Math.max(toMin(x.fim), a1 + 1);
+  return lista.filter(o => o !== x && o.id !== x.id && (() => { const b1 = toMin(o.ini), b2 = Math.max(toMin(o.fim), b1 + 1); return a1 < b2 && b1 < a2; })());
+}
+function abrirAtividade(o, rascunho){
+  // o = { lista, idx, pontual, onSave(novo), quando }
+  const novo = o.idx < 0, orig = novo ? null : o.lista[o.idx];
+  const b = rascunho || (novo ? { ini: "", fim: "", titulo: "", cat: "pessoal" } : { ...orig });
   const metas = S.config.metas.map(g => g.nome), mv = b.livre ? "__livre" : (b.meta || "");
+  const dur0 = b.ini && b.fim ? Math.max(0, toMin(b.fim) - toMin(b.ini)) : 30;
+  const durOpts = d => { const L = DURS.includes(d) || d === 0 ? DURS : [...DURS, d].sort((x,y)=>x-y); return `<option value="0"${d===0?" selected":""}>sem duração</option>` + L.map(m => `<option value="${m}"${m===d?" selected":""}>${durTxt(m)}</option>`).join(""); };
   modal({ title: novo ? "Nova atividade" : "Editar atividade", html: `
+    ${o.quando ? `<p class="mut" style="margin:-4px 0 8px;font-size:13px">${esc(o.quando)}</p>` : ""}
     <label>Atividade<input id="ea-t" value="${esc(b.titulo)}" maxlength="60" placeholder="ex.: Academia"></label>
-    <div class="form"><label>Início<input type="time" id="ea-i" value="${esc(b.ini)}"></label><label>Fim<input type="time" id="ea-f" value="${esc(b.fim || b.ini)}"></label></div>
+    <div class="form"><label>Início<input type="time" id="ea-i" value="${esc(b.ini)}"></label><label>Fim<input type="time" id="ea-f" value="${esc(b.fim)}"></label></div>
+    <label>Duração<select id="ea-d">${durOpts(dur0)}</select></label>
     <label>Categoria<select id="ea-c">${Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===b.cat?" selected":""}>${esc(v.nome)}</option>`).join("")}</select></label>
     <label>Conta para<select id="ea-m">${["",...metas,"__livre"].map(m=>`<option value="${esc(m)}"${m===mv?" selected":""}>${m===""?"sem meta":m==="__livre"?"tempo livre (não conta)":"meta: "+esc(m)}</option>`).join("")}</select></label>
     <label>Plano (opcional)<input id="ea-p" value="${esc(b.plano || "")}" placeholder="ex.: se der 13h45, visto a roupa do treino"></label>
@@ -1379,15 +1401,44 @@ function editarAtividade(i){
       const t = $("#ea-t").value.trim(), ini = $("#ea-i").value, fim = $("#ea-f").value || ini;
       const err = !t ? "Dê um nome à atividade." : !ini ? "Escolha o horário de início." : fim < ini ? "O fim precisa ser depois do início." : "";
       $("#ea-err").textContent = err; if (err) return false;
-      const x = novo ? { id: uid(), notif: false } : b;
-      x.titulo = t; x.ini = ini; x.fim = fim; x.cat = $("#ea-c").value;
-      delete x.meta; delete x.livre; const m = $("#ea-m").value; if (m === "__livre") x.livre = true; else if (m) x.meta = m;
-      const pl = $("#ea-p").value.trim(); if (pl) x.plano = pl; else delete x.plano;
-      if (novo) S.config.semana[eDay].push(x);
-      S.config.semana[eDay].sort((a,c)=>a.ini.localeCompare(c.ini));
-      cfgChanged(); toast(novo ? "Atividade adicionada" : "Atividade salva");
+      const d = { ...b, titulo: t, ini, fim, cat: $("#ea-c").value };
+      delete d.meta; delete d.livre; const m = $("#ea-m").value; if (m === "__livre") d.livre = true; else if (m) d.meta = m;
+      const pl = $("#ea-p").value.trim(); if (pl) d.plano = pl; else delete d.plano;
+      const salvar = () => {
+        let x;
+        if (novo) { x = { id: uid(), notif: true, ...d }; if (o.pontual) x.pontual = true; o.lista.push(x); }
+        else { x = orig; Object.keys(x).forEach(k => { if (!["id","notif","pontual","autor","opcional"].includes(k)) delete x[k]; }); Object.assign(x, d, { id: orig.id }); }
+        o.lista.sort((p,q) => p.ini.localeCompare(q.ini));
+        o.onSave(novo); toast(novo ? "Atividade adicionada" : "Atividade salva");
+      };
+      const cf = conflitos(o.lista, novo ? d : { ...d, id: orig.id });
+      if (cf.length) {
+        setTimeout(() => modal({ title: "Conflito de horário", html: `<p class="mut" style="margin:0 0 8px">“${esc(t)}” (${esc(ini)}${fim !== ini ? "–" + esc(fim) : ""}) cai no mesmo horário de:</p>` + cf.map(c => `<div class="nx"><span>${esc(c.titulo)}</span><b>${esc(c.ini)}${c.fim !== c.ini ? "–" + esc(c.fim) : ""}</b></div>`).join("") + `<p class="mut" style="margin:10px 0 0">Salvar mesmo assim?</p>`,
+          buttons: [{ t: "Ajustar horário", cls: "ghost", fn: () => { setTimeout(() => abrirAtividade(o, d), 0); } }, { t: "Salvar assim", fn: salvar }] }), 0);
+        return;
+      }
+      salvar();
     } }],
-    onopen: () => setTimeout(() => { if (novo) $("#ea-t").focus(); }, 50) });
+    onopen: () => setTimeout(() => {
+      const I = $("#ea-i"), F = $("#ea-f"), D = $("#ea-d");
+      const porDur = () => { if (!I.value) return; const dm = +D.value; F.value = toMin(I.value) + dm >= 1440 ? "23:59" : toHM(toMin(I.value) + dm); };
+      I.onchange = I.oninput = () => { if (!F.value || novo && !F._mexeu) { D.value = D.value || "30"; } porDur(); };
+      D.onchange = () => porDur();
+      F.onchange = F.oninput = () => {
+        F._mexeu = true; if (!I.value || !F.value) return;
+        const dm = toMin(F.value) - toMin(I.value); if (dm < 0) return;
+        if (![...D.options].some(op => +op.value === dm)) D.innerHTML = durOpts(dm);
+        D.value = String(dm);
+      };
+      if (novo && !rascunho) $("#ea-t").focus();
+    }, 50) });
+}
+function editarAtividade(i){
+  abrirAtividade({ lista: S.config.semana[eDay], idx: i, quando: "Rotina de " + DN[eDay], onSave: () => cfgChanged() });
+}
+function editarNoDia(id){
+  const L = dayList(dDay), i = id ? L.findIndex(z => z.id === id) : -1;
+  abrirAtividade({ lista: L, idx: i, pontual: true, quando: "Só em " + DN[dDay.getDay()] + ", " + dDay.getDate() + " de " + MN[dDay.getMonth()], onSave: () => dayChanged() });
 }
 function render(){
   if (!S || !S.config) return;
@@ -1409,7 +1460,7 @@ function finishOnb(config, data){
   migrateRegistros();
   persist(true);
   $("#onb").hidden = true;
-  S.meta = S.meta || {};
+  S.meta = S.meta || {}; migNotif();
   dDay = today0(); setView("inicio"); initNotif();
   toast("Rotina pronta. Bom começo!");
   setTimeout(abertura, 900);
@@ -1537,7 +1588,7 @@ $("#dlist").addEventListener("toggle", e => { if (e.target.matches && e.target.m
 /* ---------- eventos ---------- */
 function setView(v){
   view = v;
-  const tab = v === "mes" || v === "revisao" ? "semana" : v === "casal" ? "inicio" : v === "guia" ? "ajustes" : v;
+  const tab = v === "mes" || v === "revisao" ? "semana" : v === "guia" ? "ajustes" : v;
   document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.v === tab));
   document.querySelectorAll("section[id^=v-]").forEach(s => s.hidden = s.id !== "v-" + view);
   render(); window.scrollTo({top:0});
@@ -1553,13 +1604,22 @@ $("#dlist").addEventListener("click", e => {
   const b = e.target.closest(".item"); if (b) { toggle(dDay, b.dataset.id); return; }
   const t = e.target;
   const bell = t.closest("[data-dbell]");
-  if (bell) { const x = dayList(dDay).find(z => z.id === bell.dataset.dbell); x.notif = !x.notif; dayChanged(); return; }
+  if (bell) {
+    const x = dayList(dDay).find(z => z.id === bell.dataset.dbell), on = !!x.notif;
+    confirmar(on ? "Desativar aviso?" : "Ativar aviso?", on ? `“${x.titulo}” deixa de avisar neste dia.` : `“${x.titulo}” vai avisar às ${x.ini} neste dia.`, on ? "Desativar" : "Ativar", () => { x.notif = !on; dayChanged(); toast(on ? "Aviso desativado" : "Aviso ativado"); });
+    return;
+  }
+  const ed = t.closest("[data-dedit]"); if (ed) { editarNoDia(ed.dataset.dedit); return; }
   const del = t.closest("[data-ddel]");
-  if (del) { withUndo("Atividade removida deste dia", () => { const L = dayList(dDay); L.splice(L.findIndex(z => z.id === del.dataset.ddel), 1); }); dayChanged(); return; }
-  if (t.id === "d-add") { dayList(dDay).push({ id: uid(), ini: "12:00", fim: "13:00", titulo: "Nova atividade", cat: "pessoal", pontual: true, notif: true }); dayChanged(); return; }
+  if (del) {
+    const x = dayList(dDay).find(z => z.id === del.dataset.ddel);
+    confirmar("Remover deste dia?", `“${x.titulo}” (${x.ini}) sai só deste dia. A rotina continua igual.`, "Remover", () => { withUndo("Atividade removida deste dia", () => { const L = dayList(dDay); L.splice(L.findIndex(z => z.id === x.id), 1); }); dayChanged(); }, true);
+    return;
+  }
+  if (t.id === "d-add") { editarNoDia(null); return; }
   if (t.id === "d-clear") {
-    if (!t._arm) { t._arm = true; t.textContent = "Remove tudo deste dia. Tocar de novo"; setTimeout(() => { t._arm = false; t.textContent = "Esvaziar o dia"; }, 4000); return; }
-    withUndo("Dia esvaziado", () => { S.dias = S.dias || {}; S.dias[key(dDay)] = { lista: [] }; }); dayChanged(); return;
+    confirmar("Esvaziar o dia?", "Todas as atividades saem só deste dia. Dá para desfazer logo depois.", "Esvaziar", () => { withUndo("Dia esvaziado", () => { S.dias = S.dias || {}; S.dias[key(dDay)] = { lista: [] }; }); dayChanged(); }, true);
+    return;
   }
   if (t.id === "d-reset") { delete S.dias[key(dDay)]; dayChanged(); toast("Este dia voltou à rotina padrão"); return; }
   if (t.id === "d-done") { dEdit = false; render(); toast("Dia atualizado"); }
@@ -1614,6 +1674,7 @@ $("#eadd").onclick = () => editarAtividade(-1);
 $("#ecopy").onclick = () => { const to = +$("#ecopyto").value; confirmar("Copiar dia?", `As atividades de ${DN[to]} serão substituídas pelas de ${DN[eDay]}.`, "Copiar", () => { withUndo("Copiado para " + DN[to], () => { S.config.semana[to] = S.config.semana[eDay].map(b => ({ ...clone(b), id: uid() })); }); cfgChanged(); }); };
 $("#n-on").onchange = e => { S.config.notif.on = e.target.checked; cfgChanged(); };
 $("#n-min").onchange = e => { S.config.notif.min = +e.target.value; cfgChanged(); };
+$("#n-hora").onchange = e => { S.config.notif.hora = e.target.checked; cfgChanged(); };
 $("#n-list").addEventListener("change", e => {
   const t = e.target.dataset.nt; if (t === undefined) return;
   S.config.semana.forEach(day => day.forEach(b => { if (b.titulo === t) b.notif = e.target.checked; }));
@@ -1692,7 +1753,7 @@ window.kzS = () => S;
   await load();
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
-  S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migrateRegistros(); persist(true);
+  S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migNotif(); migrateRegistros(); persist(true);
   render(); aplicarPendentes(); initNotif(); checkUpdate(); casalInit(); setTimeout(abertura, 700);
 })();
 
@@ -1813,7 +1874,7 @@ async function entrarComCodigo(code){
   await fdb.doc("casais/" + code).set({ membros: [dono, C.user.uid], nomes: { [dono]: cv.data().nome || "Parceiro(a)", [C.user.uid]: meuNome() }, criado: ST() });
   CS().compartilhar = false; persist();
   await fdb.doc("users/" + C.user.uid).set({ casal: code }, { merge: true });
-  avisar(dono, "Kairoz · casal", `${meuNome()} entrou no seu Kairoz e já pode ver o seu dia.`, "par");
+  avisar(dono, "Kairoz · compartilhado", `${meuNome()} se conectou ao seu Kairoz e já pode ver o seu dia.`, "par");
 }
 async function desfazerParceria(){
   const cid = C.casal; if (!cid) return;
@@ -1840,7 +1901,7 @@ async function initPush(){
     await PN.addListener("registrationError", () => { C.pushOk = false; });
     await PN.addListener("pushNotificationReceived", n => { if (n && n.title) toast((n.body || n.title)); });
     await PN.addListener("pushNotificationActionPerformed", a => { const t = a && a.notification && a.notification.data && a.notification.data.tipo; dDay = today0(); setView(t === "tarefa" ? "hoje" : "casal"); });
-    try { await PN.createChannel({ id: "casal", name: "Casal", description: "Tarefas e avisos do casal", importance: 4, visibility: 1 }); } catch(e) {}
+    try { await PN.createChannel({ id: "casal", name: "Compartilhado", description: "Tarefas e avisos de quem compartilha a rotina com você", importance: 4, visibility: 1 }); } catch(e) {}
     let p = await PN.checkPermissions();
     if (p.receive !== "granted") p = await PN.requestPermissions();
     if (p.receive === "granted") await PN.register();
@@ -1867,7 +1928,7 @@ function renderCasal(){
   document.querySelectorAll(".c-nome").forEach(x => x.textContent = nm);
   const meuOn = !!CS().compartilhar;
   $("#c-share").checked = meuOn;
-  $("#c-share-lbl").textContent = meuOn ? `${nm} vê o seu dia` : `Modo casal: mostrar o meu dia para ${nm}`;
+  $("#c-share-lbl").textContent = meuOn ? `${nm} vê o seu dia` : `Mostrar o meu dia para ${nm} também`;
   $("#c-push").textContent = !PN ? "" : !PUSH_URL ? "Os avisos instantâneos ainda estão sendo ligados. Por enquanto as tarefas chegam quando o app abre." : C.pushOk ? "Avisos instantâneos ligados neste celular." : "Permita as notificações do Kairoz para receber tarefas na hora.";
   const d = addDays(today0(), C.dRef), k = key(d);
   $("#c-dtitle").textContent = C.dRef === 0 ? "Hoje" : C.dRef === 1 ? "Amanhã" : C.dRef === -1 ? "Ontem" : DN[d.getDay()];
@@ -1875,7 +1936,7 @@ function renderCasal(){
   $("#c-prev").disabled = C.dRef <= -1; $("#c-next").disabled = C.dRef >= 7;
   const D = C.dia;
   if (!D || !D.ativo) {
-    $("#c-dia").innerHTML = `<p class="mut">${esc(nm)} ainda não compartilha o próprio dia. Quando ligar o modo casal, ele aparece aqui.</p>`;
+    $("#c-dia").innerHTML = `<p class="mut">${esc(nm)} ainda não compartilha o próprio dia. Quando ligar “mostrar o meu dia”, ele aparece aqui.</p>`;
     $("#c-resumo").textContent = "";
   } else {
     const L = (D.dias && D.dias[k]) || null;
@@ -1924,7 +1985,7 @@ $("#c-reset").onclick = async () => {
 $("#c-gerar").onclick = async () => { try { await criarConvite(); } catch(e) { toast("Não foi possível criar o convite"); } };
 $("#c-code-share").onclick = async () => {
   const cv = CS().conv; if (!cv) return;
-  const txt = `Instale o Kairoz (https://github.com/iago197/kairoz/releases/latest/download/Kairoz.apk), crie sua conta em Início → Casal e digite o código ${cv}.`;
+  const txt = `Instale o Kairoz (https://github.com/iago197/kairoz/releases/latest/download/Kairoz.apk), crie sua conta na aba Compartilhado e digite o código ${cv}.`;
   try { if (SH) await SH.share({ title: "Convite do Kairoz", text: txt }); else { await navigator.clipboard.writeText(txt); toast("Convite copiado"); } } catch(e) {}
 };
 $("#c-cancel").onclick = () => { const cv = CS().conv; if (cv) fdb.doc("convites/" + cv).delete().catch(() => {}); delete CS().conv; persist(); stopAll(); render(); };
@@ -1936,7 +1997,7 @@ $("#c-join").onclick = async () => {
 };
 $("#c-prev").onclick = () => { C.dRef = Math.max(-1, C.dRef - 1); render(); };
 $("#c-next").onclick = () => { C.dRef = Math.min(7, C.dRef + 1); render(); };
-$("#c-share").onchange = e => { CS().compartilhar = e.target.checked; persist(); casalPub(true); render(); toast(e.target.checked ? "Modo casal ligado" : "Seu dia deixou de ser compartilhado"); };
+$("#c-share").onchange = e => { CS().compartilhar = e.target.checked; persist(); casalPub(true); render(); toast(e.target.checked ? "Seu dia agora aparece para " + C.parNome : "Seu dia deixou de ser compartilhado"); };
 $("#c-enviar").onclick = async () => {
   if (C.enviando) return;
   const data = $("#c-t-data").value, ini = $("#c-t-ini").value, fim = $("#c-t-fim").value, titulo = $("#c-t-tit").value.trim();
@@ -1954,9 +2015,9 @@ $("#c-enviar").onclick = async () => {
 $("#c-out").onclick = async () => { stopAll(); await fa.signOut(); delete CS().usado; persist(); toast("Você saiu da conta"); };
 $("#c-undo").onclick = async e => {
   const t = e.target;
-  if (!t._arm) { t._arm = true; t.textContent = "Desconecta vocês dois. Tocar de novo"; setTimeout(() => { t._arm = false; t.textContent = "Desfazer parceria"; }, 4000); return; }
-  t._arm = false; t.textContent = "Desfazer parceria";
-  await desfazerParceria(); toast("Parceria desfeita");
+  if (!t._arm) { t._arm = true; t.textContent = "Desconecta vocês dois. Tocar de novo"; setTimeout(() => { t._arm = false; t.textContent = "Desconectar"; }, 4000); return; }
+  t._arm = false; t.textContent = "Desconectar";
+  await desfazerParceria(); toast("Vocês foram desconectados");
 };
 function casalInit(){
   if (!window.firebase) return;
