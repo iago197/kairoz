@@ -222,6 +222,16 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
 .mbox .qt{font:600 20px/1.4 system-ui,Roboto,sans-serif;margin:6px 0 10px;text-wrap:balance}
 .mbox .qa{color:var(--mut);font-size:14px}
 .mbox .qic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--ia);border:1px solid var(--ba);font-size:22px;margin-bottom:10px}
+
+#tour{position:fixed;inset:0;z-index:60}#tour[hidden]{display:none}
+.tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(8,6,14,.68);transition:all .25s ease;pointer-events:none;outline:2px solid var(--acc);outline-offset:2px}
+html.dk .tour-hole{box-shadow:0 0 0 9999px rgba(0,0,0,.72),0 0 18px rgba(211,107,255,.6)}
+.tour-card{position:fixed;width:min(420px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:top .25s ease,left .25s ease}
+html.dk .tour-card{border-color:#3a2a55}
+.tour-card h3{margin:2px 0 6px;font-size:18px}.tour-card p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.45}
+.tour-n{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.3px}
+.tour-b{display:flex;gap:8px;align-items:center;margin-top:14px}.tour-b .btn{min-height:40px;padding:8px 14px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:none}}
 </style>
 </head>
 <body>
@@ -438,6 +448,7 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
       <button class="aitem" data-a="aparencia"><span class="aic">🎨</span><span class="atx"><b>Aparência</b><small id="as-aparencia">Tema, frase do dia e seu nome</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="backup"><span class="aic">💾</span><span class="atx"><b>Backup</b><small id="as-backup">Salvar e restaurar seus dados</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="pdf"><span class="aic">🖨️</span><span class="atx"><b>Imprimir</b><small id="as-pdf">Rotina da semana em PDF</small></span><span class="aar">›</span></button>
+      <button class="aitem" data-a="tutorial"><span class="aic">🧭</span><span class="atx"><b>Tutorial</b><small id="as-tutorial">Tour completo ou de cada página</small></span><span class="aar">›</span></button>
       <button class="aitem" data-a="sobre"><span class="aic">ℹ️</span><span class="atx"><b>Sobre o app</b><small id="as-sobre">Versão e começar do zero</small></span><span class="aar">›</span></button>
     </div>
   </div>
@@ -494,6 +505,12 @@ html.dk .mbox{border-color:#3a2a55;box-shadow:0 0 0 1px rgba(192,77,255,.25),0 2
     <div class="flex" style="margin-top:14px"><button class="btn" id="pdf-go">Exportar PDF</button></div>
     <p class="note" id="pdf-status" aria-live="polite"></p>
     <p class="note">Depois de gerar, escolha onde salvar ou com quem compartilhar. Para imprimir, abra o arquivo e use a opção Imprimir do leitor de PDF.</p>
+  </div>
+  <div class="card" id="a-tutorial" hidden>
+    <p class="note" style="margin-top:0">O tour mostra cada parte da tela e explica como usar. Dá para sair a qualquer momento.</p>
+    <div class="flex" style="margin-top:6px"><button class="btn" data-tour="completo">Tour completo</button></div>
+    <h3 style="margin:18px 0 8px">Tour de uma página</h3>
+    <div class="flex" id="tut-list"></div>
   </div>
   <div class="card" id="a-sobre" hidden>
     <p class="note" id="g-ver" style="margin-top:0">Kairoz</p><p class="note" id="g-diag" style="margin-top:0"></p>
@@ -974,7 +991,7 @@ const APK_URL = "https://github.com/iago197/kairoz/releases/latest/download/Kair
 let updAvisado = false, saiuEm = 0;
 function abrirLink(u){ const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); }
 async function abertura(){
-  if (!S || !S.config || !$("#modal").hidden) return;
+  if (!S || !S.config || !$("#modal").hidden || (typeof TR !== "undefined" && TR)) return;
   await checkUpdate();
   if (!$("#modal").hidden) return;
   if (novaVersao && !updAvisado) {
@@ -984,6 +1001,7 @@ async function abertura(){
       buttons: [{ t: "Atualizar mais tarde", cls: "ghost", fn: () => { setTimeout(abertura, 300); } }, { t: "Atualizar agora", fn: () => { abrirLink(APK_URL); toast("Baixando a nova versão. Abra o arquivo para instalar."); } }] });
     return;
   }
+  if (!S.meta.tour && typeof ofertaTour === "function") { ofertaTour(() => abertura()); return; }
   if (!S.meta.guiaOk && Date.now() >= (S.meta.guiaAte || 0)) {
     modal({ title: "Habilite as notificações", html: `<div class="qic" aria-hidden="true">🔔</div><p class="mut" style="margin:0">Para o Kairoz avisar na hora de cada atividade, faça uma configuração rápida no seu celular. Leva 1 minuto.</p>`,
       dismiss: false,
@@ -1337,7 +1355,7 @@ $("#v-registros").addEventListener("submit", e => {
   persist(); render();
 });
 
-const AGRP = { rotina: "Rotina", notif: "Notificações", aparencia: "Aparência", backup: "Backup", pdf: "Imprimir", sobre: "Sobre o app" };
+const AGRP = { rotina: "Rotina", notif: "Notificações", aparencia: "Aparência", backup: "Backup", pdf: "Imprimir", tutorial: "Tutorial", sobre: "Sobre o app" };
 const bkAtrasado = () => { const t = today0(), lb = S.meta.lastBackup ? new Date(S.meta.lastBackup) : null, started = parse(S.config.inicio || key(t)); return (lb ? (Date.now() - lb) : (t - started)) > 7 * 86400000; };
 const SVGI = {
   bell: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
@@ -2066,6 +2084,118 @@ function casalInit(){
   const usado = S.casal && S.casal.usado;
   if (usado) { fbInit(); initPush(); }
 }
+
+/* ---------- tour guiado ---------- */
+const TOURS = {
+  inicio: { nome: "Início", passos: [
+    { v: "inicio", t: "Bem-vindo ao Kairoz", x: "Em 1 minuto eu mostro onde fica cada coisa. Você pode sair do tour quando quiser." },
+    { v: "inicio", sel: "#i-dia", t: "Seu dia em um quadro", x: "O anel mostra quanto da rotina de hoje você já cumpriu. Ao lado fica a 🔥 sequência: os dias seguidos em que você bateu a meta do dia. Pode falhar até 2 dias seguidos sem perder; no 3º ela zera. Toque no quadro para abrir a rotina de hoje." },
+    { v: "inicio", sel: ".shortcuts", t: "Atalhos", x: "Caminhos rápidos para o que você mais usa: rotina de hoje, semana, compartilhado, registros, metas e editar a rotina." },
+    { v: "inicio", sel: "nav.tabs", t: "Menu", x: "Aqui embaixo ficam todas as páginas: Início, Hoje, Semana, Metas, Registros, Compartilhado e Configurações. O nome aparece na página aberta." },
+    { v: "inicio", t: "Dica: widget", x: "Coloque o Kairoz na tela inicial do celular: segure o dedo num espaço vazio → Widgets → Kairoz (claro ou escuro). Ele mostra o progresso do dia e a sequência sem abrir o app." }
+  ] },
+  hoje: { nome: "Hoje", passos: [
+    { v: "hoje", pre: () => { dDay = today0(); dEdit = false; }, sel: "#dlist .item", t: "Suas atividades", x: "Toque no nome para ver os detalhes e editar. Para marcar como feita, toque no círculo da direita." },
+    { v: "hoje", sel: "#dedit", t: "Editar só este dia", x: "Viagem ou imprevisto? Mude só este dia sem mexer na rotina das outras semanas: adicione, remova ou ajuste horários." },
+    { v: "hoje", sel: "#v-hoje .daynav", t: "Outros dias", x: "Use as setas para ver os dias anteriores e os próximos. Dá para marcar um dia que passou, mas marcação atrasada não conta para a sequência." },
+    { v: "hoje", sel: "#dring", t: "Progresso do dia", x: "A porcentagem de hoje. Ao chegar na meta do dia, o dia conta para a sequência." }
+  ] },
+  semana: { nome: "Semana", passos: [
+    { v: "semana", sel: "#wgrid", t: "Sua semana", x: "Todos os dias lado a lado, com o que já foi feito. Toque num dia para abri-lo." },
+    { v: "semana", sel: "#v-semana .sub", t: "Mês e revisão", x: "Em Mês você vê o calendário colorido pelo resultado de cada dia. Em Revisão, uns 3 minutos no fim de semana para ver o que funcionou e ajustar a rotina." }
+  ] },
+  metas: { nome: "Metas", passos: [
+    { v: "metas", sel: "#ggoalsW", t: "Metas da semana", x: "Quanto você quer dedicar a cada coisa na semana. As atividades da rotina ligadas a uma meta somam aqui sozinhas." },
+    { v: "metas", sel: "#gedit", t: "Editar metas", x: "Crie, renomeie ou ajuste as metas: em vezes por semana ou em horas." },
+    { v: "metas", sel: "#limiar", t: "Meta do dia", x: "A porcentagem mínima da rotina para o dia contar na sequência." }
+  ] },
+  registros: { nome: "Registros", passos: [
+    { v: "registros", sel: '[data-tpl="-1"]', t: "Registros", x: "Acompanhe números que importam para você: peso, trades, páginas lidas. Crie um registro com os campos que quiser e a frequência (diária, semanal ou mensal)." },
+    { v: "registros", sel: "#rg-list", t: "Seus registros", x: "Cada registro guarda o histórico com data e hora. Toque nele para lançar um valor novo." }
+  ] },
+  casal: { nome: "Compartilhado", passos: [
+    { v: "casal", sel: "#v-casal h2", t: "Compartilhado", x: "Compartilhe sua rotina com alguém: par, amigo, quem mora com você ou seus pais. Cada um cria uma conta; um gera o convite e o outro digita o código." },
+    { v: "casal", t: "O que a outra pessoa vê", x: "Ela acompanha o seu dia em tempo real e pode te mandar tarefas, que chegam com aviso. Se ela quiser, também mostra o dia dela para você." }
+  ] },
+  ajustes: { nome: "Configurações", passos: [
+    { v: "ajustes", pre: () => { sub = null; }, sel: '.aitem[data-a="rotina"]', t: "Rotina", x: "Escolha o dia da semana e ajuste as atividades: o sino liga o aviso, o lápis edita e a lixeira apaga." },
+    { v: "ajustes", pre: () => { sub = null; }, sel: '.aitem[data-a="notif"]', t: "Notificações", x: "Escolha avisar antes, na hora de começar ou os dois. Aqui também fica o guia para os avisos chegarem certinho no seu celular." },
+    { v: "ajustes", pre: () => { sub = null; }, sel: '.aitem[data-a="backup"]', t: "Backup", x: "Salve uma cópia dos seus dados pelo menos uma vez por semana. Assim você troca de celular sem perder nada." },
+    { v: "ajustes", pre: () => { sub = null; }, sel: '.aitem[data-a="tutorial"]', t: "Tutorial", x: "Quer ver este tour de novo? Ele fica aqui: completo ou só de uma página." }
+  ] }
+};
+const TOUR_ORDEM = ["inicio", "hoje", "semana", "metas", "registros", "casal", "ajustes"];
+let TR = null;
+function tourIniciar(qual, aoFim){
+  const passos = qual === "completo"
+    ? [].concat(...TOUR_ORDEM.map(k => TOURS[k].passos), [{ v: "inicio", t: "Pronto!", x: "Agora é com você. Se precisar, o tutorial fica em Configurações → Tutorial." }])
+    : TOURS[qual].passos;
+  if (!$("#modal").hidden && mClose) mClose();
+  TR = { passos, i: 0, qual, aoFim };
+  let ov = $("#tour");
+  if (!ov) {
+    ov = document.createElement("div"); ov.id = "tour";
+    ov.innerHTML = `<div class="tour-hole" id="tour-hole"></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-t"><div class="tour-n" id="tour-n"></div><h3 id="tour-t"></h3><p id="tour-x"></p><div class="tour-b"><button class="btn ghost" id="tour-sair">Sair</button><span style="flex:1"></span><button class="btn ghost" id="tour-ant">Voltar</button><button class="btn" id="tour-prox">Próximo</button></div></div>`;
+    document.body.append(ov);
+    $("#tour-sair").onclick = () => tourFim(false);
+    $("#tour-ant").onclick = () => { if (TR && TR.i > 0) { TR.i--; tourMostrar(); } };
+    $("#tour-prox").onclick = () => { if (!TR) return; if (TR.i < TR.passos.length - 1) { TR.i++; tourMostrar(); } else tourFim(true); };
+    addEventListener("resize", () => { if (TR) tourPosicionar(); });
+  }
+  ov.hidden = false;
+  tourMostrar();
+}
+function tourAlvo(p){
+  if (!p.sel) return null;
+  const el = [...document.querySelectorAll(p.sel)].find(e => e.offsetParent !== null || getComputedStyle(e).position === "fixed");
+  return el || null;
+}
+function tourMostrar(){
+  const p = TR.passos[TR.i];
+  if (p.pre) p.pre();
+  if (view !== p.v) setView(p.v); else render();
+  $("#tour-n").textContent = `${TR.i + 1} de ${TR.passos.length}`;
+  $("#tour-t").textContent = p.t; $("#tour-x").textContent = p.x;
+  $("#tour-ant").hidden = TR.i === 0;
+  $("#tour-prox").textContent = TR.i === TR.passos.length - 1 ? "Concluir" : "Próximo";
+  const el = tourAlvo(p);
+  if (el && getComputedStyle(el).position !== "fixed") el.scrollIntoView({ block: "center" });
+  else if (!el) window.scrollTo({ top: 0 });
+  requestAnimationFrame(() => tourPosicionar());
+  setTimeout(() => $("#tour-prox").focus(), 30);
+}
+function tourPosicionar(){
+  const p = TR.passos[TR.i], el = tourAlvo(p), hole = $("#tour-hole"), card = document.querySelector("#tour .tour-card");
+  const W = innerWidth, H = innerHeight, m = 8;
+  if (!el) {
+    hole.style.cssText = `left:${W/2}px;top:${H/2}px;width:0;height:0`;
+    card.style.left = Math.max(12, (W - Math.min(420, W - 24)) / 2) + "px";
+    card.style.top = Math.max(12, H / 2 - card.offsetHeight / 2) + "px";
+    return;
+  }
+  const r = el.getBoundingClientRect();
+  const x = Math.max(4, r.left - m), y = Math.max(4, r.top - m), w = Math.min(W - 8, r.width + m * 2), h = Math.min(H - 8, r.height + m * 2);
+  hole.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  const cw = Math.min(420, W - 24), ch = card.offsetHeight;
+  card.style.left = Math.min(Math.max(12, r.left + r.width / 2 - cw / 2), W - cw - 12) + "px";
+  const abaixo = y + h + 12, acima = y - ch - 12;
+  card.style.top = (abaixo + ch < H - 8 ? abaixo : acima > 8 ? acima : Math.max(8, H - ch - 12)) + "px";
+}
+function tourFim(concluiu){
+  const t = TR; TR = null;
+  $("#tour").hidden = true;
+  if (t && t.qual === "completo") { setView("inicio"); window.scrollTo({ top: 0 }); }
+  if (concluiu) toast("Tour concluído. Ele fica em Configurações → Tutorial");
+  if (t && t.aoFim) t.aoFim(concluiu);
+}
+function ofertaTour(seguir){
+  modal({ title: "Quer conhecer o app?", html: `<div class="qic" aria-hidden="true">🧭</div><p class="mut" style="margin:0">Um tour rápido, de 1 minuto, mostra onde fica cada coisa e como usar. Se preferir, ele fica em Configurações → Tutorial para ver depois.</p>`,
+    dismiss: false,
+    buttons: [{ t: "Agora não", cls: "ghost", fn: () => { S.meta.tour = "pulado"; persist(); setTimeout(seguir, 300); } },
+              { t: "Fazer o tour", fn: () => { S.meta.tour = "visto"; persist(); setTimeout(() => tourIniciar("completo", () => setTimeout(seguir, 400)), 50); } }] });
+}
+$("#tut-list").innerHTML = TOUR_ORDEM.map(k => `<button class="btn ghost" data-tour="${k}">${esc(TOURS[k].nome)}</button>`).join("");
+$("#a-tutorial").addEventListener("click", e => { const b = e.target.closest("[data-tour]"); if (b) tourIniciar(b.dataset.tour); });
 
 }
 </script>
