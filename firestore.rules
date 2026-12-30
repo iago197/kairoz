@@ -9,6 +9,12 @@ service cloud.firestore {
       allow read, write: if signed() && request.auth.uid == u;
     }
 
+    // dados sincronizados da própria pessoa (rotina, marcações, registros): só ela lê e escreve
+    match /users/{u}/dados/{parte} {
+      allow read, delete: if signed() && request.auth.uid == u;
+      allow create, update: if signed() && request.auth.uid == u && request.resource.data.j.size() < 900000;
+    }
+
     // convite de 6 letras: quem tem o código consegue ler
     match /convites/{code} {
       allow get: if signed();
