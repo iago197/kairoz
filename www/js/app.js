@@ -144,9 +144,28 @@ function itemsFor(d){
   return baseItems(d);
 }
 function periodoDe(d){ const k = key(d), c = S.config; for (const p of (c.periodos || [])) { if (k >= p.de && k <= p.ate) { const m = (c.modelos || []).find(x => x.id === p.mod); if (m) return { p, m }; } } return null; }
+/* repetição de cada atividade: toda semana (padrão), a cada 2 semanas ou uma vez por mês */
+const NTH = { 1: "1ª", 2: "2ª", 3: "3ª", 4: "4ª", "-1": "última" };
+function ocorre(b, d){
+  const r = b.rep || "semanal";
+  if (r === "quinzenal") { if (!b.ref) return true; const w = Math.round((monday(d) - monday(parse(b.ref))) / (7 * 86400000)); return Math.abs(w) % 2 === 0; }
+  if (r === "mensal") { const n = +(b.nth || 1), dia = d.getDate(); return n === -1 ? dia + 7 > monthDays(d) : Math.ceil(dia / 7) === n; }
+  return true;
+}
+function repTxt(b, wd){
+  const r = b.rep || "semanal";
+  if (r === "quinzenal") return "a cada 2 semanas";
+  if (r === "mensal") return (NTH[String(b.nth || 1)] || "1ª") + " " + (wd !== undefined ? DN[wd] : "vez") + " do mês";
+  return "";
+}
+function aplicaRep(list, d){
+  list = list.filter(b => ocorre(b, d));
+  for (const b of list.slice()) if (b.substitui) list = list.filter(x => x === b || x.titulo !== b.substitui);
+  return list;
+}
 function baseItems(d){
   const c = S.config, wd = d.getDay(), pm = periodoDe(d);
-  let list = clone((pm ? pm.m.semana : c.semana)[wd] || []);
+  let list = aplicaRep(clone((pm ? pm.m.semana : c.semana)[wd] || []), d);
   if (pm) return list.sort((a,b) => a.ini.localeCompare(b.ini));
   for (const x of (c.extras || [])) {
     if (x.dia !== wd) continue;
@@ -254,6 +273,17 @@ async function doSchedule(){
     lastSched = Date.now();
     setNStatus(`${list.length} avisos programados.`);
   } catch (e) { setNStatus("Não foi possível programar os avisos: " + (e && e.message || e)); }
+}
+function migExtras(){
+  const c = S.config; if (!c || !(c.extras || []).length) return;
+  for (const x of c.extras) {
+    const dia = c.semana[x.dia] || (c.semana[x.dia] = []);
+    if (dia.some(b => (b.titulo || "").trim().toLowerCase() === (x.titulo || "").trim().toLowerCase())) continue; // já existe na rotina: vale a de agora
+    const b = clone(x); delete b.dia; delete b.quinzenal;
+    if (x.quinzenal) { b.rep = "quinzenal"; b.ref = x.quinzenal; }
+    b.id = b.id || uid(); dia.push(b); dia.sort((p,q) => p.ini.localeCompare(q.ini));
+  }
+  c.extras = [];
 }
 function migNotif(){ const N = S.config.notif = S.config.notif || { on: true, min: 10 }; if (N.hora === undefined) N.hora = N.min === 0; }
 function setNStatus(t){ const el = $("#n-status"); if (el) el.textContent = t || (S.config.notif.on ? "" : "Notificações desligadas."); }
@@ -602,7 +632,9 @@ function renderMetas(){
   $("#ggoalsW").innerHTML = goalsHTML(rangeStats(monday(today0()), 7), 1);
   const nd = monthDays(today0()), m1 = new Date(today0().getFullYear(), today0().getMonth(), 1);
   $("#ggoalsM").innerHTML = goalsHTML(rangeStats(m1, nd), nd / 7);
-  $("#gedit").innerHTML = S.config.metas.map((g,i)=>`<div class="flex" style="margin:6px 0"><input value="${esc(g.nome)}" data-gn="${i}" aria-label="Nome da meta" style="flex:1;min-width:150px"><input type="number" min="1" value="${g.alvo}" data-ga="${i}" aria-label="Alvo semanal" style="width:80px"><span class="mut">por semana</span><button class="iconbtn" data-gd="${i}" aria-label="Remover meta">✕</button></div>`).join("");
+  const ligadas = nome => [...new Set(S.config.semana.flat().filter(b => b.meta === nome).map(b => b.titulo))];
+  $("#gedit").innerHTML = S.config.metas.map((g,i)=>{ const L = ligadas(g.nome); return `<div class="gmeta"><div class="flex" style="margin:0"><input value="${esc(g.nome)}" data-gn="${i}" aria-label="Nome da meta" style="flex:1;min-width:150px"><input type="number" min="1" value="${g.alvo}" data-ga="${i}" aria-label="Alvo semanal" style="width:80px"><span class="mut">vezes por semana</span><button class="iconbtn" data-gd="${i}" aria-label="Remover meta">✕</button></div>
+    <div class="flex" style="margin:6px 0 0;align-items:center"><span class="note" style="margin:0;flex:1;${L.length ? "" : "color:#e5484d"}">${L.length ? "Contam: " + L.map(esc).join(", ") : "Nenhuma atividade ligada: esta meta ainda não soma nada."}</span><button class="btn ghost" data-gativ="${i}" style="min-height:36px;padding:6px 12px">Escolher atividades</button></div></div>`; }).join("");
   $("#limiar").value = S.config.limiar || 80;
 }
 const fmtR = v => (v<0?"-":"") + "R$ " + Math.abs(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -846,7 +878,7 @@ function renderAjustes(){
     $("#ecopyto").innerHTML = order.filter(i=>i!==eDay).map(i=>`<option value="${i}">${Dn(i)}</option>`).join("");
     renderRotinaExtras();
     $("#elist").innerHTML = ASem()[eDay].map((b,i) => `<div class="erow2">
-      <div class="et"><b>${esc(b.titulo)}</b><span>${esc(b.ini)}${b.fim && b.fim !== b.ini ? " – " + esc(b.fim) : ""}${b.meta ? " · " + esc(b.meta) : b.livre ? " · não conta" : ""}</span></div>
+      <div class="et"><b>${esc(b.titulo)}</b><span>${esc(b.ini)}${b.fim && b.fim !== b.ini ? " – " + esc(b.fim) : ""}${repTxt(b, eDay) ? " · " + repTxt(b, eDay) : ""}${b.meta ? " · meta: " + esc(b.meta) : b.livre ? " · não conta" : ""}</span></div>
       <button class="ib${b.notif ? " on" : ""}" data-bell="${i}" aria-label="${b.notif ? "Aviso ligado" : "Aviso desligado"}: ${esc(b.titulo)}">${b.notif ? SVGI.bell : SVGI.bellOff}</button>
       <button class="ib" data-edit="${i}" aria-label="Editar ${esc(b.titulo)}">${SVGI.edit}</button>
       <button class="ib del" data-del="${i}" aria-label="Apagar ${esc(b.titulo)}">${SVGI.trash}</button></div>`).join("") || '<p class="mut" style="padding:12px 14px;margin:0">Nenhuma atividade neste dia.</p>';
@@ -899,6 +931,9 @@ function abrirAtividade(o, rascunho){
       <label class="switch">Avisar antes<select id="ea-na" style="width:auto">${minOpts.map(([v,t])=>`<option value="${v}"${v===avMin?" selected":""}>${t}</option>`).join("")}</select></label>
       <label class="switch">Avisar na hora de começar<input type="checkbox" id="ea-nh"${avHora ? " checked" : ""}></label>
     </div>
+    ${o.wd !== undefined ? `<label>Repetição<select id="ea-r"><option value="semanal">Toda semana</option><option value="quinzenal">A cada 2 semanas</option><option value="mensal">Uma vez por mês</option></select></label>
+    <div id="ea-rq" hidden><label>Acontece na semana de<input type="date" id="ea-ref"></label><p class="note" id="ea-prox" style="margin-top:0"></p></div>
+    <div id="ea-rm" hidden><label>Qual ${esc(DN[o.wd])} do mês<select id="ea-nth">${Object.entries(NTH).map(([v,t]) => `<option value="${v}">${t} ${esc(DN[o.wd])} do mês</option>`).join("")}</select></label></div>` : ""}
     <label>Plano (opcional)<input id="ea-p" value="${esc(b.plano || "")}" placeholder="ex.: se der 13h45, visto a roupa do treino"></label>
     <div class="err" id="ea-err"></div>`,
     buttons: [{ t: "Cancelar", cls: "ghost" }, { t: "Salvar", fn: () => {
@@ -911,6 +946,11 @@ function abrirAtividade(o, rascunho){
       if (am !== (N.min || 0)) d.avMin = am; else delete d.avMin;
       if (ah !== !!N.hora) d.avHora = ah; else delete d.avHora;
       const pl = $("#ea-p").value.trim(); if (pl) d.plano = pl; else delete d.plano;
+      if (o.wd !== undefined) {
+        const r = $("#ea-r").value; delete d.rep; delete d.ref; delete d.nth;
+        if (r === "quinzenal") { const rf = $("#ea-ref").value; if (!rf) { $("#ea-err").textContent = "Escolha uma semana em que a atividade acontece."; return false; } d.rep = r; d.ref = key(addDays(monday(parse(rf)), (o.wd + 6) % 7)); }
+        if (r === "mensal") { d.rep = r; d.nth = +$("#ea-nth").value; }
+      }
       const salvar = () => {
         let x;
         if (novo) { x = { id: uid(), cat: "pessoal", ...d }; if (o.pontual) x.pontual = true; o.lista.push(x); }
@@ -918,7 +958,9 @@ function abrirAtividade(o, rascunho){
         o.lista.sort((p,q) => p.ini.localeCompare(q.ini));
         o.onSave(novo); toast(novo ? "Atividade adicionada" : "Atividade salva");
       };
-      const cf = conflitos(o.lista, novo ? d : { ...d, id: orig.id });
+      let cf = conflitos(o.lista, novo ? d : { ...d, id: orig.id });
+      if (d.substitui) cf = cf.filter(c => c.titulo !== d.substitui);
+      if (o.wd !== undefined && (d.rep || "semanal") !== "semanal") { const ds = []; for (let i = 0, dd = addDays(monday(today0()), (o.wd + 6) % 7); i < 10; i++, dd = addDays(dd, 7)) if (ocorre(d, dd)) ds.push(dd); cf = cf.filter(c => ds.some(dd => ocorre(c, dd))); }
       if (cf.length) {
         setTimeout(() => modal({ title: "Conflito de horário", html: `<p class="mut" style="margin:0 0 8px">“${esc(t)}” (${esc(ini)}${fim !== ini ? "–" + esc(fim) : ""}) cai no mesmo horário de:</p>` + cf.map(c => `<div class="nx"><span>${esc(c.titulo)}</span><b>${esc(c.ini)}${c.fim !== c.ini ? "–" + esc(c.fim) : ""}</b></div>`).join("") + `<p class="mut" style="margin:10px 0 0">Salvar mesmo assim?</p>`,
           buttons: [{ t: "Ajustar horário", cls: "ghost", fn: () => { setTimeout(() => abrirAtividade(o, d), 0); } }, { t: "Salvar assim", fn: salvar }] }), 0);
@@ -932,6 +974,18 @@ function abrirAtividade(o, rascunho){
       I.onchange = I.oninput = () => { if (!F.value || novo && !F._mexeu) { D.value = D.value || "30"; } porDur(); };
       D.onchange = () => porDur();
       $("#ea-n").onchange = e => { $("#ea-nbox").hidden = !e.target.checked; };
+      if (o.wd !== undefined) {
+        const R = $("#ea-r"), proxTxt = () => {
+          const rf = $("#ea-ref").value; if (!rf) { $("#ea-prox").textContent = ""; return; }
+          const b0 = { rep: "quinzenal", ref: key(addDays(monday(parse(rf)), (o.wd + 6) % 7)) }, L = [];
+          for (let dd = addDays(monday(today0()), (o.wd + 6) % 7); L.length < 4; dd = addDays(dd, 7)) if (dd >= today0() && ocorre(b0, dd)) L.push(pad(dd.getDate()) + "/" + pad(dd.getMonth() + 1));
+          $("#ea-prox").textContent = "Próximas: " + L.join(", ");
+        };
+        const mostra = () => { $("#ea-rq").hidden = R.value !== "quinzenal"; $("#ea-rm").hidden = R.value !== "mensal"; proxTxt(); };
+        R.value = b.rep || "semanal"; $("#ea-nth").value = String(b.nth || 1);
+        if (b.ref) $("#ea-ref").value = b.ref; else { let dd = addDays(monday(today0()), (o.wd + 6) % 7); if (dd < today0()) dd = addDays(dd, 7); $("#ea-ref").value = key(dd); }
+        R.onchange = mostra; $("#ea-ref").onchange = proxTxt; mostra();
+      }
       F.onchange = F.oninput = () => {
         F._mexeu = true; if (!I.value || !F.value) return;
         const dm = toMin(F.value) - toMin(I.value); if (dm < 0) return;
@@ -942,7 +996,7 @@ function abrirAtividade(o, rascunho){
     }, 50) });
 }
 function editarAtividade(i){
-  abrirAtividade({ lista: ASem()[eDay], idx: i, quando: alvoNome() + " · " + DN[eDay], onSave: () => cfgChanged() });
+  abrirAtividade({ lista: ASem()[eDay], idx: i, wd: eDay, quando: alvoNome() + " · " + DN[eDay], onSave: () => cfgChanged() });
 }
 function infoAtividade(id){
   const b = itemsFor(dDay).find(z => z.id === id); if (!b) return;
@@ -953,7 +1007,7 @@ function infoAtividade(id){
   const linha = (k, v) => v ? `<div class="nx"><span>${k}</span><b>${esc(v)}</b></div>` : "";
   const naRotina = !b.pontual && S.config.semana[dDay.getDay()].some(z => z.id === id);
   const bts = [{ t: "Fechar", cls: "ghost" }, { t: naRotina ? "Editar só neste dia" : "Editar", cls: naRotina ? "ghost" : "", fn: () => { setTimeout(() => editarNoDia(id), 0); } }];
-  if (naRotina) bts.push({ t: "Editar na rotina", fn: () => { setTimeout(() => { eDay = dDay.getDay(); const L = S.config.semana[eDay]; abrirAtividade({ lista: L, idx: L.findIndex(z => z.id === id), quando: "Rotina de " + DN[eDay] + " (todas as semanas)", onSave: () => cfgChanged() }); }, 0); } });
+  if (naRotina) bts.push({ t: "Editar na rotina", fn: () => { setTimeout(() => { eDay = dDay.getDay(); const L = S.config.semana[eDay]; abrirAtividade({ lista: L, idx: L.findIndex(z => z.id === id), wd: eDay, quando: "Rotina de " + DN[eDay], onSave: () => cfgChanged() }); }, 0); } });
   modal({ title: b.titulo, html: `<p class="mut" style="margin:-4px 0 10px;font-size:13px">${esc(DN[dDay.getDay()] + ", " + dDay.getDate() + " de " + MN[dDay.getMonth()])}${b.pontual ? " · só neste dia" : ""}</p>` +
     linha("Horário", b.ini + (b.fim && b.fim !== b.ini ? " – " + b.fim : "")) + linha("Duração", dm ? durTxt(dm) : "") + linha("Aviso", aviso) +
     linha("Plano", b.plano || "") + linha("Adicionada por", b.autor || "") + linha("Situação", done ? "feita ✓" : "a fazer"), buttons: bts });
@@ -985,7 +1039,7 @@ function finishOnb(config, data){
   migrateRegistros();
   persist(true);
   $("#onb").hidden = true;
-  S.meta = S.meta || {}; migNotif();
+  S.meta = S.meta || {}; migNotif(); migExtras();
   dDay = today0(); setView("inicio"); initNotif();
   toast("Rotina pronta. Bom começo!");
   setTimeout(abertura, 900);
@@ -1183,7 +1237,20 @@ $("#gedit").addEventListener("change", e => {
   if (t.dataset.ga !== undefined) S.config.metas[+t.dataset.ga].alvo = Math.max(1, +t.value || 1);
   persist(); render();
 });
-$("#gedit").addEventListener("click", e => { const b = e.target.closest("[data-gd]"); if (!b) return; withUndo("Meta removida", () => S.config.metas.splice(+b.dataset.gd,1)); persist(); render(); });
+function escolherAtividades(i){
+  const g = S.config.metas[i], todas = S.config.semana.flat(), tit = {};
+  todas.forEach(b => { const t = b.titulo; tit[t] = tit[t] || { n: 0, meta: new Set() }; tit[t].n++; if (b.meta) tit[t].meta.add(b.meta); });
+  const nomes = Object.keys(tit).sort((a,b) => a.localeCompare(b, "pt-BR"));
+  modal({ title: "Atividades da meta “" + g.nome + "”", html: `<p class="mut" style="margin:0 0 8px">Marque as atividades da rotina que contam para esta meta. Cada vez que você marcar uma delas como feita, soma 1 na meta.</p>
+    <div class="gpick">${nomes.map((t,k) => { const x = tit[t], outra = [...x.meta].find(m => m !== g.nome); return `<label class="switch"><span>${esc(t)}<small class="mut"> · ${x.n}x por semana${outra ? " · já conta para “" + esc(outra) + "”" : ""}</small></span><input type="checkbox" data-gk="${k}"${x.meta.has(g.nome) ? " checked" : ""}></label>`; }).join("") || '<p class="mut">A rotina ainda não tem atividades.</p>'}</div>`,
+    buttons: [{ t: "Cancelar", cls: "ghost" }, { t: "Salvar", fn: () => {
+      const marc = new Set([...document.querySelectorAll("#m-b [data-gk]")].filter(c => c.checked).map(c => nomes[+c.dataset.gk]));
+      const W = [S.config.semana, ...(S.config.modelos || []).map(m => m.semana)];
+      W.forEach(sem => sem.forEach(dia => dia.forEach(b => { if (marc.has(b.titulo)) { b.meta = g.nome; delete b.livre; } else if (b.meta === g.nome) delete b.meta; })));
+      persist(); render(); toast(marc.size ? `${marc.size} ${marc.size === 1 ? "atividade conta" : "atividades contam"} para “${g.nome}”` : "Nenhuma atividade ligada");
+    } }] });
+}
+$("#gedit").addEventListener("click", e => { const ga = e.target.closest("[data-gativ]"); if (ga) { escolherAtividades(+ga.dataset.gativ); return; } const b = e.target.closest("[data-gd]"); if (!b) return; withUndo("Meta removida", () => S.config.metas.splice(+b.dataset.gd,1)); persist(); render(); });
 $("#gadd").onclick = () => { S.config.metas.push({nome:"Nova meta", alvo:1}); persist(); render(); };
 $("#limiar").onchange = e => { S.config.limiar = Math.min(100, Math.max(10, +e.target.value || 80)); persist(); render(); };
 $("#v-ajustes").addEventListener("click", e => { const b = e.target.closest(".aitem[data-a]"); if (b) { sub = b.dataset.a; render(); window.scrollTo({ top: 0 }); } });
@@ -1289,7 +1356,7 @@ window.kzS = () => S;
   await load();
   setTimeout(() => $("#loading").remove(), 600);
   if (!S || !S.config) { S = S && S.months ? S : blank(); showOnb("home"); return; }
-  S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migNotif(); migrateRegistros(); persist(true);
+  S.meta = S.meta || {}; S.dias = S.dias || {}; S.logs = S.logs || {}; S.config.notif = S.config.notif || { on: true, min: 10 }; migNotif(); migExtras(); migrateRegistros(); persist(true);
   render(); aplicarPendentes(); initNotif(); casalInit(); setTimeout(abertura, 700);
 })();
 
@@ -1768,7 +1835,7 @@ async function syLigar(){
     S = S && S.config ? S : blank();
     S.months = {}; S.dias = {};
     for (const [p, x] of Object.entries(docs)) { try { syAplicar(p, JSON.parse(x.j)); SY.h[p] = hashStr(x.j); SY.at[p] = x.at || 0; } catch(e) {} }
-    S.meta = S.meta || {}; S.logs = S.logs || {}; migNotif(); migrateRegistros();
+    S.meta = S.meta || {}; S.logs = S.logs || {}; migNotif(); migExtras(); migrateRegistros();
     SY.on = true; SY.loc = {}; syGuardar(); persist(true); $("#onb").hidden = true;
     syIniciar(); reschedule(); setView("inicio"); toast("Dados da conta carregados. Sincronização ligada ✓");
   };
@@ -1861,7 +1928,7 @@ function renderGrade(){
       const idx = W[wd].indexOf(b);
       const hh = Math.max(16, (a2 - a1) * gPPM - 2);
       return `<button class="gb${b.notif ? " on" : ""}${b.livre ? " free" : ""}${hh < 38 ? " mini" : ""}" data-gd="${wd}" data-gi="${idx}" style="top:${(a1 - gIni) * gPPM}px;height:${hh}px;left:calc(${li * 100 / nL}% + 2px);width:calc(${100 / nL}% - 4px)" title="${esc(b.titulo)} · ${esc(b.ini)}–${esc(b.fim)}">
-        <b>${esc(b.titulo)}</b><span>${esc(b.ini)}${b.fim && b.fim !== b.ini ? "–" + esc(b.fim) : ""}</span><i class="grz" aria-hidden="true"></i></button>`;
+        <b>${esc(b.titulo)}</b><span>${esc(b.ini)}${b.fim && b.fim !== b.ini ? "–" + esc(b.fim) : ""}${b.rep === "quinzenal" ? " · 2 sem" : b.rep === "mensal" ? " · mensal" : ""}</span><i class="grz" aria-hidden="true"></i></button>`;
     }).join("");
     return `<div class="gc"><div class="gch">${DNc(wd)}<small>${W[wd].length}</small></div><div class="gcol" data-gcol="${wd}" style="height:${H}px">${blocos}</div></div>`;
   }).join("");
@@ -1917,7 +1984,7 @@ $("#egrid").addEventListener("click", e => {
   const col = e.target.closest(".gcol"); if (!col) return;
   const r = col.getBoundingClientRect(), m = Math.round(((e.clientY - r.top) / gPPM + gIni) / 15) * 15;
   eDay = +col.dataset.gcol;
-  abrirAtividade({ lista: ASem()[eDay], idx: -1, quando: alvoNome() + " · " + DN[eDay], onSave: () => cfgChanged() }, { ini: toHMs(m), fim: toHMs(m + 30), titulo: "", notif: true });
+  abrirAtividade({ lista: ASem()[eDay], idx: -1, wd: eDay, quando: alvoNome() + " · " + DN[eDay], onSave: () => cfgChanged() }, { ini: toHMs(m), fim: toHMs(m + 30), titulo: "", notif: true });
 });
 $("#egrid").addEventListener("keydown", e => { const bl = e.target.closest(".gb"); if (bl && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); eDay = +bl.dataset.gd; editarAtividade(+bl.dataset.gi); } });
 $("#e-modos").addEventListener("click", e => { const b = e.target.closest("[data-em]"); if (b) { eModo = b.dataset.em; render(); } });
