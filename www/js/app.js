@@ -191,13 +191,14 @@ function dayOnTime(d){ // só marcações feitas no próprio dia contam para a s
 }
 function rangeStats(start, days){
   let t = 0, n = 0; const metas = {}; const lim = today0(), ini = S.config.inicio || "2000-01-01";
-  for (const g of S.config.metas) metas[g.nome] = 0;
+  const alvo = {};
+  for (const g of S.config.metas) { metas[g.nome] = 0; alvo[g.nome] = 0; }
   for (let i = 0; i < days; i++) {
     const d = addDays(start, i), s = dayStats(d);
     if (d <= lim && key(d) >= ini) { t += s.total; n += s.done; }
-    for (const b of s.items) if (b.meta && s.set.has(b.id) && b.meta in metas) metas[b.meta]++;
+    for (const b of s.items) if (b.meta && b.meta in metas) { alvo[b.meta]++; if (s.set.has(b.id)) metas[b.meta]++; }
   }
-  return { total: t, done: n, pct: t ? n / t : 0, metas };
+  return { total: t, done: n, pct: t ? n / t : 0, metas, alvo };
 }
 // sequência: até 2 dias seguidos abaixo da meta são tolerados; o 3º seguido quebra. Dias sem atividades não contam.
 function streakInfo(){
@@ -511,7 +512,9 @@ function bar(label, n, alvo){
   const p = Math.min(1, alvo ? n / alvo : 0);
   return `<div class="goal"><div class="row"><span>${esc(label)}</span><span>${n}/${alvo} · ${pc(alvo ? n/alvo : 0)}</span></div><div class="bar"><i style="width:${p*100}%"></i></div></div>`;
 }
-function goalsHTML(st, mult){ return S.config.metas.map(g => bar(g.nome, st.metas[g.nome] || 0, Math.round(g.alvo * mult))).join("") || '<p class="mut">Nenhuma meta definida.</p>'; }
+// alvo da meta: automático (quantas vezes as atividades dela aparecem no período) ou um número fixo por semana
+const metaAlvo = (g, st, mult) => g.fixo ? Math.round(g.alvo * (mult || 1)) : (st.alvo && st.alvo[g.nome]) || 0;
+function goalsHTML(st, mult){ return S.config.metas.map(g => { const a = metaAlvo(g, st, mult); return !g.fixo && !a ? `<div class="goal"><div class="row"><span>${esc(g.nome)}</span><span class="mut">nenhuma atividade no período</span></div><div class="bar"><i style="width:0"></i></div></div>` : bar(g.nome, st.metas[g.nome] || 0, a); }).join("") || '<p class="mut">Nenhuma meta definida.</p>'; }
 function ring(p, big, small){
   const r = 46, C = 2 * Math.PI * r;
   return `<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
@@ -599,7 +602,7 @@ function renderSemana(){
   const end = addDays(wMon, 6), t = key(today0());
   $("#wsub").textContent = `${wMon.getDate()}/${pad(wMon.getMonth()+1)} a ${end.getDate()}/${pad(end.getMonth()+1)}`;
   const w = rangeStats(wMon, 7);
-  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,g.alvo),0), metaT = S.config.metas.reduce((a,g)=>a+g.alvo,0);
+  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,metaAlvo(g,w,1)),0), metaT = S.config.metas.reduce((a,g)=>a+metaAlvo(g,w,1),0);
   $("#wkpis").innerHTML = `<div class="kpi"><b>${pc(w.pct)}</b><span>da rotina cumprida (até hoje)</span></div>
     <div class="kpi"><b>${w.done}/${w.total}</b><span>atividades feitas</span></div>
     <div class="kpi"><b>${metaN}/${metaT}</b><span>metas semanais</span></div>`;
@@ -633,7 +636,7 @@ function renderMetas(){
   const nd = monthDays(today0()), m1 = new Date(today0().getFullYear(), today0().getMonth(), 1);
   $("#ggoalsM").innerHTML = goalsHTML(rangeStats(m1, nd), nd / 7);
   const ligadas = nome => [...new Set(S.config.semana.flat().filter(b => b.meta === nome).map(b => b.titulo))];
-  $("#gedit").innerHTML = S.config.metas.map((g,i)=>{ const L = ligadas(g.nome); return `<div class="gmeta"><div class="flex" style="margin:0"><input value="${esc(g.nome)}" data-gn="${i}" aria-label="Nome da meta" style="flex:1;min-width:150px"><input type="number" min="1" value="${g.alvo}" data-ga="${i}" aria-label="Alvo semanal" style="width:80px"><span class="mut">vezes por semana</span><button class="iconbtn" data-gd="${i}" aria-label="Remover meta">✕</button></div>
+  $("#gedit").innerHTML = S.config.metas.map((g,i)=>{ const L = ligadas(g.nome); return `<div class="gmeta"><div class="flex" style="margin:0"><input value="${esc(g.nome)}" data-gn="${i}" aria-label="Nome da meta" style="flex:1;min-width:150px"><select data-gm="${i}" aria-label="Alvo da meta" style="width:auto"><option value="auto"${g.fixo ? "" : " selected"}>Alvo automático</option><option value="fixo"${g.fixo ? " selected" : ""}>Número fixo</option></select>${g.fixo ? `<input type="number" min="1" value="${g.alvo || 1}" data-ga="${i}" aria-label="Vezes por semana" style="width:80px"><span class="mut">vezes por semana</span>` : ""}<button class="iconbtn" data-gd="${i}" aria-label="Remover meta">✕</button></div>
     <div class="flex" style="margin:6px 0 0;align-items:center"><span class="note" style="margin:0;flex:1;${L.length ? "" : "color:#e5484d"}">${L.length ? "Contam: " + L.map(esc).join(", ") : "Nenhuma atividade ligada: esta meta ainda não soma nada."}</span><button class="btn ghost" data-gativ="${i}" style="min-height:36px;padding:6px 12px">Escolher atividades</button></div></div>`; }).join("");
   $("#limiar").value = S.config.limiar || 80;
 }
@@ -1143,7 +1146,7 @@ function renderRevisao(){
   const mon = rvMon || revWeek(), end = addDays(mon, 6), k = key(mon);
   $("#rv-sub").textContent = `${mon.getDate()}/${pad(mon.getMonth()+1)} a ${end.getDate()}/${pad(end.getMonth()+1)}`;
   const w = rangeStats(mon, 7), si = streakInfo();
-  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,g.alvo),0), metaT = S.config.metas.reduce((a,g)=>a+g.alvo,0);
+  const metaN = S.config.metas.reduce((a,g)=>a+Math.min(w.metas[g.nome]||0,metaAlvo(g,w,1)),0), metaT = S.config.metas.reduce((a,g)=>a+metaAlvo(g,w,1),0);
   $("#rv-kpis").innerHTML = `<div class="kpi"><b>${pc(w.pct)}</b><span>da rotina cumprida</span></div><div class="kpi"><b>${w.done}/${w.total}</b><span>atividades feitas</span></div><div class="kpi"><b>${metaN}/${metaT}</b><span>metas da semana</span></div><div class="kpi"><b>${si.n}</b><span>dias de sequência</span></div>`;
   const st = actStats(end, 28).sort((a,b) => a.p - b.p);
   const row = a => `<div class="nx"><span>${esc(a.nome)}</span><b>${a.f}/${a.t} · ${pc(a.p)}</b></div>`;
@@ -1235,14 +1238,16 @@ $("#gedit").addEventListener("change", e => {
     for (const b of S.config.extras || []) if (b.meta === old) b.meta = nv;
   }
   if (t.dataset.ga !== undefined) S.config.metas[+t.dataset.ga].alvo = Math.max(1, +t.value || 1);
+  if (t.dataset.gm !== undefined) { const g = S.config.metas[+t.dataset.gm]; if (t.value === "fixo") { g.fixo = true; g.alvo = g.alvo || 1; } else delete g.fixo; }
   persist(); render();
 });
 function escolherAtividades(i){
   const g = S.config.metas[i], todas = S.config.semana.flat(), tit = {};
-  todas.forEach(b => { const t = b.titulo; tit[t] = tit[t] || { n: 0, meta: new Set() }; tit[t].n++; if (b.meta) tit[t].meta.add(b.meta); });
+  const m0 = monday(today0());
+  S.config.semana.forEach((dia, wd) => dia.forEach(b => { const t = b.titulo; tit[t] = tit[t] || { n: 0, meta: new Set() }; let k = 0; for (let w = 0; w < 4; w++) if (ocorre(b, addDays(m0, 7 * w + (wd + 6) % 7))) k++; tit[t].n += k / 4; if (b.meta) tit[t].meta.add(b.meta); }));
   const nomes = Object.keys(tit).sort((a,b) => a.localeCompare(b, "pt-BR"));
   modal({ title: "Atividades da meta “" + g.nome + "”", html: `<p class="mut" style="margin:0 0 8px">Marque as atividades da rotina que contam para esta meta. Cada vez que você marcar uma delas como feita, soma 1 na meta.</p>
-    <div class="gpick">${nomes.map((t,k) => { const x = tit[t], outra = [...x.meta].find(m => m !== g.nome); return `<label class="switch"><span>${esc(t)}<small class="mut"> · ${x.n}x por semana${outra ? " · já conta para “" + esc(outra) + "”" : ""}</small></span><input type="checkbox" data-gk="${k}"${x.meta.has(g.nome) ? " checked" : ""}></label>`; }).join("") || '<p class="mut">A rotina ainda não tem atividades.</p>'}</div>`,
+    <div class="gpick">${nomes.map((t,k) => { const x = tit[t], outra = [...x.meta].find(m => m !== g.nome); return `<label class="switch"><span>${esc(t)}<small class="mut"> · ${Number.isInteger(x.n) ? x.n + "x por semana" : String(Math.round(x.n * 10) / 10).replace(".", ",") + "x por semana, em média"}${outra ? " · já conta para “" + esc(outra) + "”" : ""}</small></span><input type="checkbox" data-gk="${k}"${x.meta.has(g.nome) ? " checked" : ""}></label>`; }).join("") || '<p class="mut">A rotina ainda não tem atividades.</p>'}</div>`,
     buttons: [{ t: "Cancelar", cls: "ghost" }, { t: "Salvar", fn: () => {
       const marc = new Set([...document.querySelectorAll("#m-b [data-gk]")].filter(c => c.checked).map(c => nomes[+c.dataset.gk]));
       const W = [S.config.semana, ...(S.config.modelos || []).map(m => m.semana)];
